@@ -1,0 +1,9 @@
+# Adopt the harness in an existing repository
+
+Run `python tools/harness.py init /path/to/project` from a copy of the harness. Use an adoption branch and inspect the existing documentation, agent instructions, hook setup, and CI. Address layout conflicts and then repeat with `--apply`. The initializer adds the core and the prescribed project scaffold. It preserves existing canonical files and reports collisions on harness-owned files.
+
+1. Move existing product and roadmap content into `docs/idea/`. Move architecture decisions into numbered `ADR` files under `docs/arch/`. Organize standards, debt, and active work items in their canonical directories. Use Git moves where suitable, update links, and preserve the provenance of imported decisions. Resolve contradictory content before marking anything accepted. Record historical claims only where evidence is available.
+2. Point the project's root agent instructions at `harness/contracts/agents.md` and `harness/contracts/workflow.md`. Adapt role and skill discovery using the [agent host instructions](agent-hosts.md).
+3. Merge the harness ignore and line-ending rules if the project already has its own. With a hook manager or an existing hook, add `python tools/harness.py check --staged` and `python tools/harness.py test` to the current hook. Otherwise use `git config --local core.hooksPath .githooks` and track the hook mode with `git add --chmod=+x .githooks/pre-commit`.
+4. Add `python tools/harness.py check --base <base-commit>` and `python tools/harness.py test --full` to existing CI, or configure the generated project workflow. Populate `harness.toml` and retain the project's normal dependency setup and tests.
+5. Verify the migration with `python tools/harness.py check` and `python tools/harness.py test --full`. Run `python tools/harness.py check --staged` after staging the adoption. Start a new work item from a recorded intent.

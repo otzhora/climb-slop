@@ -1,0 +1,4 @@
+[checks]
+# Each entry is an argument array. {python} selects the harness interpreter.
+quick = []
+full = []
