@@ -91,7 +91,8 @@ def run_tests(root, full):
     settings = root / "harness.toml"
     with settings.open("rb") as handle:
         profiles = tomllib.load(handle).get("checks", {})
-    commands = [[sys.executable, "-m", "unittest", "discover", "-s", "tools/harness_tests"]]
+    tests = Path(__file__).resolve().parent / "harness_tests"
+    commands = [[sys.executable, "-m", "unittest", "discover", "-s", str(tests)]]
     for profile in ("quick", "full") if full else ("quick",):
         configured = profiles.get(profile, [])
         if not isinstance(configured, list) or any(
@@ -110,24 +111,36 @@ def run_tests(root, full):
             raise HarnessError(f"Check exited with status {result.returncode}.")
 
 
-def install(root, target, apply):
+def install(root, target, apply, submodule=False):
     target = target.resolve()
     top = Path(git(target, "rev-parse", "--show-toplevel").decode("utf-8").strip()).resolve()
     if top != target:
         raise HarnessError("Use the root of the target Git repository.")
+    if submodule and apply:
+        entry = git(target, "ls-files", "--stage", "--", ".harness")
+        if root != target / ".harness" or not entry.startswith(b"160000 "):
+            raise HarnessError("Apply --submodule using the target's registered .harness/tools/harness.py checkout.")
     project_files = {"AGENTS.md", "harness.toml", ".githooks/pre-commit", ".gitignore", ".gitattributes"}
     paths = {name: root / name for name in project_files}
-    for pattern in ("harness/**/*", "tools/harness*.py", "tools/harness_tests/test_*.py"):
-        paths.update({path.relative_to(root).as_posix(): path for path in root.glob(pattern)
-                      if path.is_file() and "__pycache__" not in path.parts})
+    if submodule:
+        paths["AGENTS.md"] = root / "harness/templates/submodule/AGENTS.md"
+        paths["tools/harness.py"] = root / "harness/templates/submodule/launcher.py"
+    else:
+        for pattern in ("harness/**/*", "tools/harness*.py", "tools/harness_tests/test_*.py"):
+            paths.update({path.relative_to(root).as_posix(): path for path in root.glob(pattern)
+                          if path.is_file() and "__pycache__" not in path.parts})
     paths.update({f"docs/{name}": root / "harness/templates/project" / name for name in PROJECT_FILES})
     paths[".github/workflows/harness-project.yml"] = root / "harness/integrations/github/workflow.yml"
     existing_paths, _ = snapshot(target)
     collect(set(existing_paths) | {DOCS / name for name in PROJECT_FILES})
-    added, conflicts = [], []
+    added, conflicts = {}, []
     for name, source in sorted(paths.items()):
         relative = Path(name)
         destination = target / relative
+        content = source.read_bytes()
+        if submodule and name == ".github/workflows/harness-project.yml":
+            content = content.replace(b"fetch-depth: 0", b"fetch-depth: 0\n          submodules: true\n"
+                                      b"          token: ${{ secrets.HARNESS_READ_TOKEN || github.token }}", 1)
         if not destination.resolve().is_relative_to(target) or any(
             (target / parent).is_symlink() for parent in relative.parents if parent != Path(".")
         ) or destination.is_symlink():
@@ -135,8 +148,8 @@ def install(root, target, apply):
         elif not destination.exists() and all(
             not (target / parent).exists() or (target / parent).is_dir() for parent in relative.parents
         ):
-            added.append(name)
-        elif destination.is_file() and destination.read_bytes() == source.read_bytes():
+            added[name] = content
+        elif destination.is_file() and destination.read_bytes().replace(b"\r\n", b"\n") == content.replace(b"\r\n", b"\n"):
             continue
         elif destination.is_file() and (name in project_files or name in {f"docs/{path}" for path in PROJECT_FILES}):
             print(f"Keep existing {name}; reconcile it with the setup contract.")
@@ -147,10 +160,10 @@ def install(root, target, apply):
     if conflicts:
         raise HarnessError("Resolve existing paths before applying:\n" + "\n".join(conflicts))
     if apply:
-        for name in added:
+        for name, content in added.items():
             destination = target / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             with destination.open("xb") as handle:
-                handle.write(paths[name].read_bytes())
+                handle.write(content)
             if name == ".githooks/pre-commit" and os.name != "nt":
                 destination.chmod(0o755)

@@ -87,6 +87,7 @@ def parser():
     adopt = commands.add_parser("init", help="Preview or generate the project harness in a Git repository")
     adopt.add_argument("target", type=Path)
     adopt.add_argument("--apply", action="store_true")
+    adopt.add_argument("--submodule", action="store_true", help="Keep the harness source in the target's .harness submodule")
     return cli
 
 
@@ -118,7 +119,7 @@ def add_record(root, args):
         name = next_name(records[prefix], prefix, args.slug, ".md")
         identifier = record_id(name, prefix, r"\.md")
         values.update({"{{id}}": identifier, "{{title}}": title})
-        template = disk_read(root / "harness/templates/records" / f"{args.command}.md")
+        template = disk_read(ROOT / "harness/templates/records" / f"{args.command}.md")
         content = re.sub(r"{{[a-z]+}}", lambda match: values[match[0]], template)
         path = RECORDS[prefix] / name
         with (root / path).open("x", encoding="utf-8", newline="\n") as handle:
@@ -277,7 +278,7 @@ def main(argv=None, root=ROOT):
         elif args.command == "test":
             run_tests(root, args.full)
         elif args.command == "init":
-            install(root, args.target, args.apply)
+            install(ROOT, args.target, args.apply, args.submodule)
     except (HarnessError, OSError, ValueError) as error:
         print(f"harness: {error}", file=sys.stderr)
         return 1

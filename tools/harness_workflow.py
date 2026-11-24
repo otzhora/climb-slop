@@ -368,7 +368,7 @@ def create_item(root, records, slug, title, intent_id):
         replacements = {"{{id}}": item_id, "{{title}}": title, "{{intent_id}}": intent_id,
                         "{{intent_path}}": intent_name}
         for file in ITEM_FILES[:5]:
-            template = (root / "harness/templates/work-item" / file).read_text(encoding="utf-8")
+            template = (Path(__file__).resolve().parents[1] / "harness/templates/work-item" / file).read_text(encoding="utf-8")
             content = re.sub(r"{{[a-z_]+}}", lambda match: replacements[match[0]], template)
             (staged / file).write_text(content, encoding="utf-8", newline="\n")
         write_json(staged / "state.json", {"schema": 2, "id": item_id, "intent": intent_id, "history": history})

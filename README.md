@@ -5,6 +5,7 @@ Turn one product intent into reviewed and verified software. Review the plan, ge
 - [Start a new project](harness/setup/new-project.md).
 - [Adopt the harness in an existing repository](harness/setup/existing-project.md).
 - [Adapt the roles and skills to your agent host](harness/setup/agent-hosts.md).
+- [Start from Codex and edit the harness as a submodule](harness/setup/agent-hosts.md#codex).
 - [Set project direction and build a feature roadmap](harness/skills/long-plan/SKILL.md).
 - [Read the project layout and lifecycle contract](harness/contracts/workflow.md).
 - [Use the CLI reference and worked delivery](harness/setup/cli.md).
