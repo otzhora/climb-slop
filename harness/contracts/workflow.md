@@ -20,14 +20,27 @@ Use `intent`, `adr`, `standard`, `debt`, and `new` to allocate record numbers. R
 | `intent` | `new` links to an existing `INT` record. |
 | `specified` | `spec.md` records scope, assumptions, and observable criteria with IDs such as `AC-1`. |
 | `planned` | `plan.md` records dependencies and work units such as `TASK-1`. Each task has an outcome, scope and context, and checks and return. |
-| `implemented` | An `Implementation` entry in `log.md` identifies the integrated changes and checks. |
+| `plan-reviewed` | `plan-review` records a passing verdict for the submitted plan, with reviewer and findings. |
+| `approved` | `approve-plan` records the owner's explicit green light for that plan. |
+| `implemented` | An `Implementation` entry in `log.md` identifies the integrated change and its tests-first evidence. |
 | `reviewed` | `review.md` names the reviewer, reviewed revision, findings and resolutions, and a passing verdict. |
-| `verified` | `verify.md` names the revision and environment, records observed results for every `AC` ID, and records a passing verdict. |
+| `qa-passed` | The `QA` section in `verify.md` names the revision and environment, records an observed result for every `AC` ID, and records the QA verdict. |
+| `verified` | The `Final verification` section in `verify.md` confirms the reviewed and QA-tested candidate and records the final project checks and verdict. |
 | `done` | A `Handoff` entry in `log.md` gives the usage instructions, delivery state, and remaining owner action. |
 
-The lead records evidence, then runs `python tools/harness.py advance WI-1 specified --note "Criteria recorded"`. Advance one phase at a time. Start review and verification evidence with `- [x] Review passed` and `- [x] Verification passed` when those checks pass. Write criterion results using `- AC-1 — Observed result` lines.
+### Plan review and owner decision
 
-Use `block WI-1 --note "Reason"` and `unblock WI-1 --note "Resolution"` to expose dependencies. Use `rework WI-1 planned --note "Fix review findings"` before reopening implementation. Rework retains accepted evidence through its target and invalidates later gates. Refresh invalidated evidence on the next advance. A completed item retains its accepted history. Link a follow-up when necessary.
+The lead submits the plan with `advance WI-1 planned`, then records the plan reviewer's actual verdict through `plan-review`. Changes requested return the first two attempts to `specified` for a revised plan and another review. A pass or the third unsuccessful turn routes the submitted plan to the owner. At the cap, present the open findings and their consequences alongside the plan. The lead records the owner's explicit acceptance with `approve-plan --accept-open-findings` or records their feedback with `owner-plan-changes`. Owner-requested changes start a fresh cycle of at most three reviews. Approval binds the submitted plan evidence. Treat waiting for the owner as a normal gate in `status`.
+
+### Implementation, review, and QA
+
+Start engineers with the approved plan's scoped briefs. Record the expected failing test and observed failure before production edits, then the passing rerun after the fix. Use `Red` and `Green` fields in the `Implementation` log entry. A lead-approved `Tests-first exception` with its reason and a passing substitute `Green` check covers work where the red step is inapplicable or infeasible.
+
+Once integrated, record the passing code-review verdict, then the QA verdict on the reviewed candidate. Use `- [x] Review passed` in `review.md`, `- [x] QA passed` in the `QA` section of `verify.md`, and `- [x] Verification passed` in `Final verification`. Write QA criterion results as `- AC-1 — Observed result` lines. Final verification confirms that review and QA covered the candidate and records the required project checks.
+
+If review or QA exposes a code issue, use `rework WI-1 approved --note "Fix the finding"`, fix with a focused regression test, and repeat the downstream gates. Use `rework WI-1 specified` for changes to the approved plan or `rework WI-1 intent` when the specification needs to change. Both reopen review and owner approval. Rework retains accepted evidence through its target. Refresh the invalidated evidence for the revised candidate.
+
+Use `block WI-1 --note "Reason"` and `unblock WI-1 --note "Resolution"` for concrete dependencies. Keep the accepted history of a completed item and link a follow-up as needed. The [CLI guide](../setup/cli.md) has command syntax and an end-to-end example.
 
 ## Traceability
 

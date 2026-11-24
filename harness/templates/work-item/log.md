@@ -9,3 +9,5 @@
 - Rationale — why this choice was made
 - Evidence — relevant revision, files, check results, and typed record links
 -->
+
+<!-- For an Implementation entry, add `- Red — ...` for the expected failure or `- Tests-first exception — ...` with the lead's reason. Add `- Green — ...` linking the passing check evidence for the integrated change. -->

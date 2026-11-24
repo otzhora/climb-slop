@@ -3,4 +3,6 @@ name: plan-roadmap
 description: Create or revise the product idea, scope, and Now, Next, Later roadmap from owner intents and delivery evidence.
 ---
 
-Read `docs/idea/README.md` and list relevant `INT` records and work-item status. Preserve product intent in its source record. Describe the current outcome and how to recognize it, then order the next outcomes by dependency and value in `docs/idea/roadmap.md`. Link the relevant `INT` and `WI` IDs and surface decisions that change the product promise.
+Read the product index, relevant `INT` records, and current `WI` status. For each candidate outcome, identify the user benefit, observable success signal, and prerequisite. Prefer slices that a user can exercise independently and that resolve a major uncertainty early.
+
+Update `docs/idea/roadmap.md` with a deliverable Now outcome, ordered Next outcomes, and Later candidates with a reason to revisit them. Link `INT` and `WI` records so priorities can be traced without re-reading past chats. Preserve the owner's original motivation in its intent record. Surface decisions that change the product promise or depend on a material tradeoff.

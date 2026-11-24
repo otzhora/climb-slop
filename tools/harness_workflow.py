@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from contextlib import contextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -14,8 +15,11 @@ PHASES = {
     "intent": None,
     "specified": "spec.md",
     "planned": "plan.md",
+    "plan-reviewed": None,
+    "approved": None,
     "implemented": "log.md",
     "reviewed": "review.md",
+    "qa-passed": "verify.md",
     "verified": "verify.md",
     "done": "log.md",
 }
@@ -23,6 +27,22 @@ PASS_MARKERS = {"reviewed": "- [x] Review passed", "verified": "- [x] Verificati
 SOURCES = ("measured", "estimated", "unavailable")
 REQUIRED_TASK_FIELDS = ("Outcome", "Scope and context", "Checks and return")
 CRITERION = r"^- (AC-[1-9][0-9]*) — \S"
+PLAN_REVIEW_LIMIT = 3
+PLAN_ACTIONS = ("plan-review", "approve-plan", "owner-plan-changes")
+LEGACY_PHASES = tuple(phase for phase in PHASES if phase not in ("plan-reviewed", "approved", "qa-passed"))
+
+
+@dataclass
+class Lifecycle:
+    phase: str | None = None
+    blocked: str | None = None
+    accepted: dict = field(default_factory=dict)
+    plan_reviews: int = 0
+    plan_limit_reached: bool = False
+
+    def retain(self, phase, phases):
+        self.phase = phase
+        self.accepted = {key: proof for key, proof in self.accepted.items() if phases.index(key) <= phases.index(phase)}
 
 
 def timestamp():
@@ -37,8 +57,9 @@ def valid_id(value):
 
 def read_json(raw, collection):
     data = json.loads(raw)
-    if not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] != 1:
-        raise HarnessError("Expected a schema 1 record.")
+    supported = (1, 2) if collection == "history" else (1,)
+    if not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] not in supported:
+        raise HarnessError(f"Unsupported schema for {collection}.")
     if not isinstance(data.get(collection), list):
         raise HarnessError(f"Expected a {collection} list.")
     fields = {"schema", collection}
@@ -89,6 +110,7 @@ def sections(raw, heading):
     found = []
     fence = ""
     active = None
+    active_level = 0
     for line in raw.splitlines():
         marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if fence:
@@ -100,8 +122,12 @@ def sections(raw, heading):
             match = re.fullmatch(heading, line.rstrip())
             if match:
                 active = []
+                active_level = len(line) - len(line.lstrip("#"))
                 found.append((match.groups(), active))
                 continue
+            other_heading = re.match(r"^(#{1,6})[ \t]+", line)
+            if other_heading and len(other_heading[1]) <= active_level:
+                active = None
         if active is not None:
             active.append(line)
     return [(fields, clean("\n".join(lines))) for fields, lines in found]
@@ -135,7 +161,7 @@ def log_entries(raw):
     return entries
 
 
-def evidence_hash(phase, files, intent):
+def evidence_hash(phase, files, intent, schema=1):
     if phase == "intent":
         body = clean(intent)
     else:
@@ -153,13 +179,26 @@ def evidence_hash(phase, files, intent):
         if not receipts:
             raise HarnessError(f"Record an entry such as `## LOG-1 — {expected}` in log.md.")
         identifier, entry = receipts[-1]
+        if schema == 2 and phase == "implemented":
+            red = re.search(r"^- Red — \S", entry, re.MULTILINE)
+            exception = re.search(r"^- Tests-first exception — \S", entry, re.MULTILINE)
+            green = re.search(r"^- Green — \S", entry, re.MULTILINE)
+            if bool(red) == bool(exception) or not green:
+                raise HarnessError("Implementation needs Red or Tests-first exception evidence and a Green result in log.md.")
         body = f"{identifier}\n{entry}"
     marker = PASS_MARKERS.get(phase)
+    if schema == 2 and phase in ("qa-passed", "verified"):
+        heading = "QA" if phase == "qa-passed" else "Final verification"
+        evidence = [value for (name,), value in sections(raw, r"## (QA|Final verification)") if name == heading]
+        if len(evidence) != 1:
+            raise HarnessError(f"verify.md needs exactly one {heading} section.")
+        body = evidence[0]
+        marker = "- [x] QA passed" if phase == "qa-passed" else "- [x] Verification passed"
     if marker:
         status, _, body = body.partition("\n")
         if status.strip() != marker:
-            raise HarnessError(f"Put `{marker}` first under the title in {PHASES[phase]}.")
-    if phase == "verified":
+            raise HarnessError(f"Put `{marker}` first in the {phase} evidence in {PHASES[phase]}.")
+    if phase == "qa-passed" or (schema == 1 and phase == "verified"):
         missing = set(re.findall(CRITERION, clean(files["spec.md"]), re.MULTILINE)) - set(
             re.findall(CRITERION, body, re.MULTILINE)
         )
@@ -182,68 +221,110 @@ def check_timestamp(value):
         raise HarnessError("Timestamps must be ISO 8601 UTC values.")
 
 
+def apply_plan_action(status, entry, phases):
+    action = entry["action"]
+    extras = {"plan-review": {"verdict"}, "approve-plan": {"accept_open_findings"}, "owner-plan-changes": set()}
+    required = {"action", "phase", "at", "note", "evidence", "actor"} | extras[action]
+    if set(entry) != required or not isinstance(entry["actor"], str) or not entry["actor"].strip():
+        raise HarnessError(f"{action} needs the named actor and its required fields.")
+    if status.blocked or entry["phase"] != status.phase or entry["evidence"] != status.accepted.get("planned"):
+        raise HarnessError(f"Cannot {action} without the current, unblocked plan.")
+    if action == "plan-review":
+        if status.phase != "planned" or status.plan_reviews >= PLAN_REVIEW_LIMIT:
+            raise HarnessError("Plan review is closed. Record the owner's decision before proceeding.")
+        verdict = entry["verdict"]
+        if verdict not in ("pass", "changes-requested"):
+            raise HarnessError("Plan review verdict must be pass or changes-requested.")
+        status.plan_reviews += 1
+        if verdict == "pass":
+            status.phase = "plan-reviewed"
+        elif status.plan_reviews == PLAN_REVIEW_LIMIT:
+            status.plan_limit_reached = True
+        else:
+            status.retain("specified", phases)
+    elif status.phase != "plan-reviewed" and not status.plan_limit_reached:
+        raise HarnessError("The owner decision requires a passed plan review or the exhausted review limit.")
+    elif action == "owner-plan-changes":
+        status.retain("specified", phases)
+        status.plan_reviews = 0
+        status.plan_limit_reached = False
+    else:
+        if entry["accept_open_findings"] is not status.plan_limit_reached:
+            raise HarnessError("Use --accept-open-findings exactly when the owner accepts unresolved findings at the review limit.")
+        status.phase = "approved"
+        status.plan_limit_reached = False
+
+
 def replay(state, item_id):
     if state.get("id") != item_id:
         raise HarnessError("state.json ID must match its folder.")
-    phases = list(PHASES)
-    phase = None
-    blocked = None
-    accepted = {}
+    schema = state["schema"]
+    phases = tuple(PHASES) if schema == 2 else LEGACY_PHASES
+    status = Lifecycle()
     last_evidence = {}
     for entry in state["history"]:
-        if not isinstance(entry, dict) or set(entry) - {"action", "phase", "at", "note", "evidence"}:
+        if not isinstance(entry, dict):
             raise HarnessError("Invalid lifecycle event fields.")
         check_timestamp(entry.get("at"))
         note = entry.get("note")
         if not isinstance(note, str) or not note.strip():
             raise HarnessError("Every lifecycle event needs a note.")
         action, target = entry.get("action"), entry.get("phase")
-        if not isinstance(target, str) or target not in PHASES:
+        if not isinstance(target, str) or target not in phases:
             raise HarnessError("Unknown lifecycle phase.")
+        if schema == 2 and action in PLAN_ACTIONS:
+            apply_plan_action(status, entry, phases)
+            continue
+        if set(entry) - {"action", "phase", "at", "note", "evidence"}:
+            raise HarnessError("Invalid lifecycle event fields.")
+        phase = status.phase
         if action in ("create", "advance"):
-            expected = next_phase(phase)
-            if blocked or target != expected or (action == "create") != (phase is None):
+            if target in ("plan-reviewed", "approved"):
+                raise HarnessError("Use plan-review or approve-plan to record the actual decision.")
+            expected = next_phase(phase, schema)
+            if status.blocked or target != expected or (action == "create") != (phase is None):
                 raise HarnessError(f"Cannot {action} from {phase} to {target}.")
             proof = entry.get("evidence")
             if not isinstance(proof, str) or not re.fullmatch(r"[a-f0-9]{64}", proof):
                 raise HarnessError(f"The {target} event needs an evidence hash.")
             if proof == last_evidence.get(target):
                 raise HarnessError(f"Refresh the {PHASES[target]} evidence after rework.")
-            accepted[target] = last_evidence[target] = proof
-            phase = target
+            status.accepted[target] = last_evidence[target] = proof
+            status.phase = target
             continue
         if "evidence" in entry or phase is None or phase == "done":
             raise HarnessError(f"Cannot {action} from {phase}.")
-        if action == "rework" and not blocked and phases.index(target) < phases.index(phase):
-            phase = target
-            accepted = {key: proof for key, proof in accepted.items() if phases.index(key) <= phases.index(target)}
-        elif action == "block" and target == phase and not blocked:
-            blocked = note
-        elif action == "unblock" and target == phase and blocked:
-            blocked = None
+        if action == "rework" and not status.blocked and phases.index(target) < phases.index(phase):
+            if schema == 2:
+                if phase == "plan-reviewed" or status.plan_limit_reached:
+                    raise HarnessError("Record the owner's decision before revising the submitted plan.")
+                if target in ("planned", "plan-reviewed"):
+                    raise HarnessError("Rework to approved for implementation fixes or to specified for a new plan.")
+                if phases.index(target) < phases.index("approved") <= phases.index(phase):
+                    status.plan_reviews = 0
+            status.retain(target, phases)
+        elif action == "block" and target == phase and not status.blocked:
+            status.blocked = note
+        elif action == "unblock" and target == phase and status.blocked:
+            status.blocked = None
         else:
             raise HarnessError(f"Cannot {action} from {phase} to {target}.")
-    if phase is None:
+    if status.phase is None:
         raise HarnessError("Lifecycle history is empty.")
-    return phase, blocked, accepted
+    return status
 
 
-def next_phase(phase):
-    phases = [None, *PHASES, None]
+def next_phase(phase, schema):
+    phases = [None, *(PHASES if schema == 2 else LEGACY_PHASES), None]
     return phases[phases.index(phase) + 1]
 
 
-def check_evidence(files, intent, accepted):
+def check_evidence(files, intent, accepted, schema):
     for phase, proof in accepted.items():
-        if evidence_hash(phase, files, intent) != proof:
+        if evidence_hash(phase, files, intent, schema) != proof:
             if phase == "intent":
                 raise HarnessError("Recorded intent changed. Capture revised scope in spec.md or open a new intent.")
-            raise HarnessError(f"Accepted evidence for {phase} changed. Rework to {previous_phase(phase)} first.")
-
-
-def previous_phase(phase):
-    phases = list(PHASES)
-    return phases[phases.index(phase) - 1]
+            raise HarnessError(f"Accepted evidence for {phase} changed. Restore it or record rework before replacing it.")
 
 
 def validate_usage(usage):
@@ -290,7 +371,7 @@ def create_item(root, records, slug, title, intent_id):
             template = (root / "harness/templates/work-item" / file).read_text(encoding="utf-8")
             content = re.sub(r"{{[a-z_]+}}", lambda match: replacements[match[0]], template)
             (staged / file).write_text(content, encoding="utf-8", newline="\n")
-        write_json(staged / "state.json", {"schema": 1, "id": item_id, "intent": intent_id, "history": history})
+        write_json(staged / "state.json", {"schema": 2, "id": item_id, "intent": intent_id, "history": history})
         write_json(staged / "usage.json", {"schema": 1, "runs": []})
         staged.rename(directory)
     return name
@@ -314,10 +395,18 @@ def item_data(directory, read, intents):
 def read_item(directory, read, intents):
     item_id = record_id(directory.name, "WI")
     title, state, files, intent = item_data(directory, read, intents)
-    phase, blocked, accepted = replay(state, item_id)
-    check_evidence(files, intent, accepted)
+    status = replay(state, item_id)
+    schema = state["schema"]
+    check_evidence(files, intent, status.accepted, schema)
     usage = read_json(read(directory / "usage.json"), "runs")
     validate_usage(usage)
+    next_step = None if status.blocked else next_phase(status.phase, schema)
+    if schema == 2 and not status.blocked:
+        if status.phase == "plan-reviewed" or status.plan_limit_reached:
+            next_step = "owner decision"
+        elif status.phase == "planned":
+            next_step = "plan-review"
     return {"id": item_id, "path": directory.as_posix(), "intent": state["intent"],
-            "title": title, "phase": phase, "blocked": blocked,
-            "next": None if blocked else next_phase(phase)}, state, usage
+            "title": title, "phase": status.phase, "blocked": status.blocked, "next": next_step,
+            "plan_reviews": status.plan_reviews if schema == 2 else None,
+            "plan_review_limit_reached": status.plan_limit_reached}, state, usage

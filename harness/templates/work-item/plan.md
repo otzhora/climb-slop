@@ -1,6 +1,6 @@
 # {{id}} — Implementation plan
 
-<!-- Record dependency order, integration risks, and shared decisions here. Put each worker's actual inputs and constraints in its task section. -->
+<!-- Record dependency order, shared decisions, integration risks, and what QA should exercise. Put each worker's actual inputs and constraints in its own task section. -->
 
 ## TASK-1 — Describe the deliverable
 
@@ -14,4 +14,4 @@
 
 ### Checks and return
 
-<!-- State how to demonstrate success and what evidence and decisions to return. -->
+<!-- Describe the expected failing test before production edits, its passing rerun, broader checks, and the results and decisions to return. -->

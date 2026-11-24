@@ -1,11 +1,12 @@
 # Agent SDLC harness
 
-Turn one product intent into specified, planned, implemented, reviewed, and verified software. The project keeps the decisions and evidence in `docs/`. This repository ships the CLI, contracts, role briefs, skills, scaffold templates, and Git integrations.
+Turn one product intent into reviewed and verified software. Review the plan, get owner approval, then cycle through tests-first implementation, code review, and QA until the candidate passes. The project keeps decisions and evidence in `docs/`. This repository ships the CLI, contracts, role briefs, skills, scaffold templates, and Git integrations.
 
 - [Start a new project](harness/setup/new-project.md).
 - [Adopt the harness in an existing repository](harness/setup/existing-project.md).
 - [Adapt the roles and skills to your agent host](harness/setup/agent-hosts.md).
 - [Read the project layout and lifecycle contract](harness/contracts/workflow.md).
+- [Use the CLI reference and worked delivery](harness/setup/cli.md).
 
 ## First delivery
 

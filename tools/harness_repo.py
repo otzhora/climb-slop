@@ -71,8 +71,8 @@ def check(root, staged=False, base=None):
             if earlier["WI"].get(identifier) == name:
                 previous_state = read_json(old_read(directory / "state.json"), "history")
                 previous_usage = read_json(old_read(directory / "usage.json"), "runs")
-                if state["intent"] != previous_state["intent"]:
-                    raise HarnessError("The linked intent is immutable.")
+                if state["intent"] != previous_state["intent"] or state["schema"] != previous_state["schema"]:
+                    raise HarnessError("The linked intent and lifecycle schema are immutable.")
                 old_log = old_read(directory / "log.md").rstrip().splitlines()
                 if read(directory / "log.md").splitlines()[:len(old_log)] != old_log:
                     raise HarnessError("The activity log is append-only. Add a dated correction entry.")

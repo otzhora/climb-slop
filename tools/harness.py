@@ -9,8 +9,9 @@ from pathlib import Path
 from harness_records import ITEMS, RECORDS, HarnessError, collect, next_name, record_id, single_line, title_for
 from harness_repo import check, disk_read, install, run_tests, snapshot
 from harness_workflow import (
-    PHASES, SOURCES, check_evidence, create_item, event, evidence_hash, item_data, item_lock,
-    read_item, read_json, replay, task_units, timestamp, valid_id, validate_usage, write_json,
+    PHASES, PLAN_ACTIONS, PLAN_REVIEW_LIMIT, SOURCES, check_evidence, create_item, event, evidence_hash,
+    item_data, item_lock, next_phase, read_item, read_json, replay, task_units, timestamp, valid_id,
+    validate_usage, write_json,
 )
 
 
@@ -18,7 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def parser():
-    cli = argparse.ArgumentParser(description="Create, advance and verify work items.")
+    cli = argparse.ArgumentParser(
+        description="Create project records and run a gated software delivery workflow.",
+        epilog="See harness/setup/cli.md for the command reference and a worked example.",
+    )
     commands = cli.add_subparsers(dest="command", required=True)
     for name, fields in RECORD_FIELDS.items():
         create = commands.add_parser(name, help=f"Create a numbered {name} record")
@@ -38,12 +42,28 @@ def parser():
     status = commands.add_parser("status", help="Show workflow status")
     status.add_argument("id", nargs="?")
     status.add_argument("--json", action="store_true")
-    for name in ("advance", "rework", "block", "unblock"):
-        change = commands.add_parser(name, help=f"Record a lifecycle {name} event")
-        change.add_argument("id")
+    actions = {
+        "advance": "Accept evidence and enter the next phase",
+        "rework": "Return to an earlier phase and reopen later gates",
+        "block": "Record an explicit blocker on the current phase",
+        "unblock": "Record how an explicit blocker was resolved",
+        "plan-review": "Record an independent plan-review verdict",
+        "approve-plan": "Record the owner's explicit decision to start implementation",
+        "owner-plan-changes": "Record owner feedback and reopen planning with a fresh review cycle",
+    }
+    for name, help_text in actions.items():
+        change = commands.add_parser(name, help=help_text, description=help_text)
+        change.add_argument("id", help="Work item ID, such as WI-1")
         if name in ("advance", "rework"):
-            change.add_argument("phase", choices=tuple(PHASES))
-        change.add_argument("--note", required=True)
+            change.add_argument("phase", choices=tuple(PHASES), help="Target lifecycle phase")
+        if name in PLAN_ACTIONS:
+            change.add_argument("--by", required=True, help="Actual plan reviewer or owner who made the decision")
+        if name == "plan-review":
+            change.add_argument("--verdict", required=True, choices=("pass", "changes-requested"))
+        if name == "approve-plan":
+            change.add_argument("--accept-open-findings", action="store_true",
+                                help="Record that the owner explicitly accepted unresolved findings after the review limit")
+        change.add_argument("--note", required=True, help="Evidence, findings, or the actual decision and its rationale")
     usage = commands.add_parser("usage", help="Record and report AI usage")
     usage_commands = usage.add_subparsers(dest="operation", required=True)
     record = usage_commands.add_parser("record")
@@ -117,7 +137,12 @@ def show_index(root, args):
 def print_brief(root, args):
     records = project_records(root)
     directory = item_directory(records, args.id)
-    tasks = task_units(disk_read(root / directory / "plan.md"))
+    _, state, files, intent = item_data(directory, lambda path: disk_read(root / path), records["INT"])
+    status = replay(state, args.id)
+    if state["schema"] == 2 and (tuple(PHASES).index(status.phase) < tuple(PHASES).index("approved") or status.blocked):
+        raise HarnessError("Worker briefs require an approved, unblocked plan.")
+    check_evidence(files, intent, status.accepted, state["schema"])
+    tasks = task_units(files["plan.md"])
     if args.task not in tasks:
         raise HarnessError(f"Unknown task {args.task} in {args.id}.")
     print(f"# Worker brief for {args.id}\n\nSource — {(directory / 'plan.md').as_posix()}\n\n{tasks[args.task]}")
@@ -137,6 +162,8 @@ def show_status(root, args):
         progress = f" | next {item['next']}" if item["next"] else ""
         if item["blocked"]:
             progress = f" | blocked: {item['blocked']}"
+        elif item["plan_review_limit_reached"]:
+            progress += f" | review limit reached ({PLAN_REVIEW_LIMIT})"
         print(f"{item['id']} [{item['phase']}] {item['title']}{progress}")
 
 
@@ -145,25 +172,43 @@ def change_phase(root, args):
         records = project_records(root)
         directory = item_directory(records, args.id)
         _, state, files, intent = item_data(directory, lambda path: disk_read(root / path), records["INT"])
-        current, _, _ = replay(state, args.id)
-        target = getattr(args, "phase", current)
-        evidence = evidence_hash(target, files, intent) if args.command == "advance" else None
-        state["history"].append(event(args.command, target, args.note, evidence))
-        phase, blocked, accepted = replay(state, args.id)
-        check_evidence(files, intent, accepted)
+        schema = state["schema"]
+        current = replay(state, args.id)
+        target = getattr(args, "phase", current.phase)
+        entry = event(args.command, target, args.note)
+        if args.command in PLAN_ACTIONS:
+            if schema == 1:
+                raise HarnessError("This item uses the original lifecycle. See the CLI guide for existing items.")
+            check_evidence(files, intent, current.accepted, schema)
+            entry.update(actor=args.by, evidence=current.accepted.get("planned"))
+            if args.command == "plan-review":
+                entry["verdict"] = args.verdict
+            elif args.command == "approve-plan":
+                entry["accept_open_findings"] = args.accept_open_findings
+        elif args.command == "advance":
+            if target in ("plan-reviewed", "approved"):
+                raise HarnessError("Use plan-review or approve-plan to record the actual decision.")
+            if current.blocked or target != next_phase(current.phase, schema):
+                raise HarnessError(f"Cannot advance from {current.phase} to {target}. Run status for the next step.")
+            entry["evidence"] = evidence_hash(target, files, intent, schema)
+        state["history"].append(entry)
+        updated = replay(state, args.id)
+        check_evidence(files, intent, updated.accepted, schema)
         write_json(root / directory / "state.json", state)
-    print(f"{args.id} [{phase}]" + (f" blocked: {blocked}" if blocked else ""))
+    print(f"{args.id} [{updated.phase}]" + (f" blocked: {updated.blocked}" if updated.blocked else ""))
+    if updated.plan_limit_reached:
+        print(f"Plan review limit reached ({PLAN_REVIEW_LIMIT}); record the owner's decision.")
 
 
 def record_usage(root, args):
     with item_lock(root, valid_id(args.id)):
         directory = root / item_directory(project_records(root), args.id)
         state = read_json(disk_read(directory / "state.json"), "history")
-        current, _, _ = replay(state, args.id)
+        current = replay(state, args.id)
         usage = read_json(disk_read(directory / "usage.json"), "runs")
         validate_usage(usage)
         existing = next((entry for entry in usage["runs"] if entry["run"] == args.run), None)
-        phase = args.phase or (existing["phase"] if existing else current)
+        phase = args.phase or (existing["phase"] if existing else current.phase)
         record = dict(run=args.run, role=args.role, model=args.model, phase=phase, source=args.source,
                       input=args.input, cached_input=args.cached_input, output=args.output,
                       at=existing["at"] if existing else timestamp())
@@ -222,7 +267,7 @@ def main(argv=None, root=ROOT):
             print_brief(root, args)
         elif args.command == "status":
             show_status(root, args)
-        elif args.command in ("advance", "rework", "block", "unblock"):
+        elif args.command in ("advance", "rework", "block", "unblock", *PLAN_ACTIONS):
             change_phase(root, args)
         elif args.command == "usage":
             (record_usage if args.operation == "record" else report_usage)(root, args)

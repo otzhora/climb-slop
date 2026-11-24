@@ -66,17 +66,30 @@ class HarnessTests(unittest.TestCase):
     def advance(self, phase, fails=None):
         self.cli("advance", "WI-1", phase, "--note", f"Record {phase}", fails=fails)
 
-    def add_plan(self, count=1):
+    def specify(self, *criteria):
+        with (self.item / "spec.md").open("a", encoding="utf-8") as handle:
+            handle.write("\n" + "\n".join(f"- AC-{number} — {value}" for number, value in enumerate(criteria, 1)) + "\n")
+        self.advance("specified")
+
+    def add_plan(self, count=1, round_number=1):
         tasks = []
         for i in range(1, count + 1):
             tasks.append(f"## TASK-{i} — Deliver unit {i}\n\n### Outcome\n\nAC-1 and unit-{i}-outcome\n\n"
                          f"### Scope and context\n\nUse unit-{i}.py.\n\n### Checks and return\n\nRun unit-{i} check.\n")
-        self.edit("plan.md", "# WI-1 — Plan\n\nPrivate coordination note.\n\n" + "\n".join(tasks))
+        self.edit("plan.md", f"# WI-1 — Plan\n\nPrivate coordination note {round_number}.\n\n"
+                  + "\n".join(tasks) + "\n## Integration\n\nPrivate integration note.\n")
 
-    def log(self, number, label, action):
+    def plan_review(self, verdict, note="Plan findings recorded", fails=None):
+        return self.cli("plan-review", "WI-1", "--verdict", verdict, "--by", "plan-reviewer",
+                        "--note", note, fails=fails)
+
+    def approve(self, *extra, fails=None):
+        self.cli("approve-plan", "WI-1", "--by", "owner", "--note", "Approved this revision", *extra, fails=fails)
+
+    def log(self, number, label, action, tests=""):
         entry = (f"\n## LOG-{number} — {label}\n\n- When — 2026-11-25T10:00:00Z\n"
                  f"- Actor — lead-developer (run export-lead-1)\n- Action — {action}\n"
-                 "- Rationale — AC-1 needs a working export\n- Evidence — export test passed\n")
+                 "- Rationale — AC-1 needs a working export\n- Evidence — export test passed\n" + tests)
         with (self.item / "log.md").open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(entry)
 
@@ -127,16 +140,29 @@ class HarnessTests(unittest.TestCase):
     def test_complete_flow_and_brief_context(self):
         self.new_item()
         self.advance("specified", fails="acceptance criteria")
-        with (self.item / "spec.md").open("a", encoding="utf-8") as handle:
-            handle.write("\n- AC-1 — Download a valid export.\n- AC-2 — Require owner access.\n")
-        self.advance("specified")
+        self.specify("Download a valid export.", "Require owner access.")
         self.add_plan(5)
         self.advance("planned")
+        self.cli("brief", "WI-1", "TASK-3", fails="require an approved")
+        self.advance("implemented", fails="Cannot advance")
+        self.approve(fails="requires a passed plan review")
+        self.plan_review("changes-requested", "Specify owner access checks")
+        self.assertEqual(json.loads(self.cli("status", "WI-1", "--json"))["phase"], "specified")
+        self.advance("planned", fails="Refresh")
+        self.add_plan(5, round_number=2)
+        self.advance("planned")
+        self.plan_review("pass")
+        self.advance("approved", fails="Use plan-review or approve-plan")
+        self.approve()
         brief = self.cli("brief", "WI-1", "TASK-3")
         self.assertIn("unit-3-outcome", brief)
         for hidden in ("Private coordination note", "TASK-1", "TASK-2", "TASK-4", "TASK-5", "INT-1"):
             self.assertNotIn(hidden, brief)
+        self.assertNotIn("Private integration note", self.cli("brief", "WI-1", "TASK-5"))
         self.log(1, "Implementation", "Made account exports available")
+        self.advance("implemented", fails="needs Red or Tests-first exception")
+        tests = "- Red — test_export failed because export was unavailable\n- Green — test_export passed\n"
+        self.log(2, "Implementation", "Integrated tests-first change", tests)
         self.cli("block", "WI-1", "--note", "Awaiting a test account")
         self.advance("implemented", fails="Cannot advance")
         self.cli("unblock", "WI-1", "--note", "Test account was provisioned")
@@ -144,22 +170,83 @@ class HarnessTests(unittest.TestCase):
         self.advance("reviewed", fails="Review passed")
         self.edit("review.md", "# WI-1 — Review\n\n- [x] Review passed\n\nReviewer checked revision abc123.\n")
         self.advance("reviewed")
-        self.edit("verify.md", "# WI-1 — Verification\n\n- [x] Verification passed\n\n- AC-1 — Export parsed.\n")
-        self.advance("verified", fails="AC-2")
-        self.cli("rework", "WI-1", "planned", "--note", "Fix owner access in implementation")
+        self.advance("verified", fails="Cannot advance")
+        self.edit("verify.md", "# WI-1 — Verification\n\n## QA\n\n- [x] QA passed\n\n- AC-1 — Export parsed.\n")
+        self.advance("qa-passed", fails="AC-2")
+        self.cli("rework", "WI-1", "approved", "--note", "Fix owner access in implementation")
         self.advance("implemented", fails="Refresh")
-        self.log(2, "Implementation", "Restricted export access to the owner")
+        self.log(3, "Implementation", "Restricted export access to the owner", tests)
         self.advance("implemented")
         self.advance("reviewed", fails="Refresh")
         self.edit("review.md", "# WI-1 — Review\n\n- [x] Review passed\n\nReviewer checked revision def456.\n")
         self.advance("reviewed")
-        self.edit("verify.md", "# WI-1 — Verification\n\n- [x] Verification passed\n\n"
-                              "Preview env, revision def456.\n- AC-1 — Export parsed.\n- AC-2 — Nonowner denied.\n")
+        qa = ("# WI-1 — Verification\n\n## QA\n\n- [x] QA passed\n\n"
+              "Preview env, revision def456.\n- AC-1 — Export parsed.\n- AC-2 — Nonowner denied.\n")
+        self.edit("verify.md", qa)
+        self.advance("qa-passed")
+        self.advance("verified", fails="needs exactly one Final verification section")
+        self.edit("verify.md", qa + "\n## Final verification\n\n- [x] Verification passed\n\nAll checks passed on def456.\n")
         self.advance("verified")
-        self.log(3, "Handoff", "Owner can download from Settings in preview")
+        self.log(4, "Handoff", "Owner can download from Settings in preview")
         self.advance("done")
         self.cli("check")
         self.assertEqual(json.loads(self.cli("status", "WI-1", "--json"))["phase"], "done")
+
+    def test_three_plan_reviews_require_an_owner_decision(self):
+        self.new_item()
+        self.specify("Export a readable file.")
+        for turn in range(1, 4):
+            self.add_plan(round_number=turn)
+            self.advance("planned")
+            outcome = self.plan_review("changes-requested", f"Open plan finding {turn}")
+        self.assertIn("review limit reached (3)", outcome)
+        result = json.loads(self.cli("status", "WI-1", "--json"))
+        self.assertEqual(result["plan_reviews"], 3)
+        self.assertEqual(result["next"], "owner decision")
+        self.assertTrue(result["plan_review_limit_reached"])
+        self.plan_review("pass", fails="Plan review is closed")
+        self.cli("rework", "WI-1", "specified", "--note", "Try again", fails="owner's decision")
+        self.approve(fails="--accept-open-findings")
+        self.approve("--accept-open-findings")
+        self.assertIn("[approved]", self.cli("status", "WI-1"))
+        self.cli("check")
+
+    def test_owner_feedback_reopens_plan_and_requires_fresh_approval(self):
+        self.new_item()
+        self.specify("Export a readable file.")
+        self.add_plan()
+        self.advance("planned")
+        self.plan_review("pass")
+        self.add_plan(round_number=8)
+        self.approve(fails="Accepted evidence for planned changed")
+        self.add_plan()
+        self.cli("owner-plan-changes", "WI-1", "--by", "owner", "--note", "Prefer built-in CSV writer")
+        self.assertEqual(json.loads(self.cli("status", "WI-1", "--json"))["plan_reviews"], 0)
+        self.add_plan(round_number=2)
+        self.advance("planned")
+        self.plan_review("pass")
+        self.approve()
+        self.cli("rework", "WI-1", "specified", "--note", "New requirements affect the approved plan")
+        self.add_plan(round_number=3)
+        self.advance("planned")
+        self.approve(fails="requires a passed plan review")
+        self.cli("check")
+
+    def test_original_work_item_remains_usable(self):
+        self.new_item()
+        state = json.loads((self.item / "state.json").read_text(encoding="utf-8"))
+        state["schema"] = 1  # Emulate a record created by the previous harness version.
+        self.edit("state.json", json.dumps(state))
+        self.specify("Export a readable file.")
+        self.add_plan()
+        self.advance("planned")
+        self.log(1, "Implementation", "Verified the legacy implementation")
+        self.advance("implemented")
+        self.edit("review.md", "# WI-1 — Review\n\n- [x] Review passed\n\nReviewer checked revision legacy1.\n")
+        self.advance("reviewed")
+        self.edit("verify.md", "# WI-1 — Verification\n\n- [x] Verification passed\n\n- AC-1 — Export parsed.\n")
+        self.advance("verified")
+        self.cli("check")
 
     def test_committed_records_and_git_index(self):
         self.new_item()
