@@ -33,6 +33,39 @@
       "cached_input": null,
       "output": null,
       "at": "2026-12-02T22:59:05+00:00"
+    },
+    {
+      "run": "wi2-panorama-plan-review-20261203",
+      "role": "plan-reviewer",
+      "model": "unknown",
+      "phase": "planned",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T23:12:51+00:00"
+    },
+    {
+      "run": "wi2-panorama-plan-rereview-20261203",
+      "role": "plan-reviewer",
+      "model": "unknown",
+      "phase": "planned",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T23:12:51+00:00"
+    },
+    {
+      "run": "wi2-panorama-design-lead-20261203",
+      "role": "lead-developer",
+      "model": "unknown",
+      "phase": "planned",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T23:12:51+00:00"
     }
   ]
 }

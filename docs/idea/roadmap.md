@@ -2,11 +2,11 @@
 
 ## Direction
 
-Make the digital wall enjoyable to explore and use. Start with a mobile-first website for one gym. Move between walls, zoom into photos, see recognized holds, and mark problems so each line is easy to find on the wall. The owner has never seen KAYA or Stōkt used at their gym. The first build is for someone who wants to explore and mark their own gym wall. [INT-4](intents/INT-4-digital-wall-first.md) · [INT-2](intents/INT-2-mobile-first-website.md)
+Make the digital wall enjoyable to explore and use. Start with a mobile-first website for one gym. Move between walls, zoom into photos or a panorama, see recognized holds, and mark problems so each line is easy to find on the wall. The owner has never seen KAYA or Stōkt used at their gym. The first build is for someone who wants to explore and mark their own gym wall. [INT-4](intents/INT-4-digital-wall-first.md) · [INT-5](intents/INT-5-large-wall-capture.md) · [INT-2](intents/INT-2-mobile-first-website.md)
 
 ## Now
 
-- **RM-9 — Explore a digital gym wall and mark a problem.** From one demo gym, open either of two wall sections and zoom to individual holds. Run recognition on a wall photo, correct its suggestions, and tap holds to mark a problem. Open the marked problem to highlight exactly its holds. Check the recognition on representative real photos and the full interaction on a phone-sized browser. [WI-2](../work-items/WI-2-digital-gym-wall/spec.md)
+- **RM-9 — Explore a digital gym wall and mark a problem.** From one demo gym, open either of two wall sections and zoom to individual holds. Assemble two overlapping photos of a large wall on-device, correct hold suggestions, and mark a problem that spans the join. Browse separate linked panels when automatic alignment fails. [WI-2](../work-items/WI-2-digital-gym-wall/spec.md) · [ADR-2](../arch/ADR-2-browser-wall-processing.md)
 
 ## Next
 
@@ -15,6 +15,7 @@ Make the digital wall enjoyable to explore and use. Start with a mobile-first we
 
 ## Later
 
+- **RM-10 — Browse corners and larger groups of wall photos.** Revisit after the two-photo prototype reveals where linked panels interrupt exploration. Try a simple spatial layout before investing in 3D reconstruction.
 - **RM-5 — Suggest problem groups.** Once individual holds are reliable, see whether color or other cues would save taps in gyms that use those cues. Check chalked and mixed-color holds and keep assignment editable.
 - **RM-1 — Log an attempt or send on a marked problem.** Revisit once people find and reuse marked problems. Test picking a problem during a session and finding the result again later.
 - **RM-2 — Keep a session history.** Revisit when climbers depend on saved outcomes. Check that history survives resets and distinguishes attempts, sends, and flashes.

@@ -61,6 +61,72 @@
       "actor": "wall_plan_review",
       "evidence": "567b3d08f77c95ecf90b4f4e1e02b0e50a0ec334b86642cab77ccbb6a217ff59",
       "verdict": "pass"
+    },
+    {
+      "action": "owner-plan-changes",
+      "phase": "plan-reviewed",
+      "at": "2026-12-02T23:05:55+00:00",
+      "note": "Owner supported the reviewed wall-first direction and requested multi-photo panoramas or a browsable spatial view for large walls, plus a concrete explanation of client versus server processing.",
+      "actor": "owner",
+      "evidence": "567b3d08f77c95ecf90b4f4e1e02b0e50a0ec334b86642cab77ccbb6a217ff59"
+    },
+    {
+      "action": "rework",
+      "phase": "intent",
+      "at": "2026-12-02T23:05:55+00:00",
+      "note": "Revise the specification for a stitched large wall and technical processing plan. Submit the expanded scope for review and owner approval."
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T23:08:11+00:00",
+      "note": "Added measurable two-photo panorama, seam-spanning problem selection, and linked-panel fallback.",
+      "evidence": "14ef388bfbd40dcf1902e4ac00b6f53f62ba2442305094bc559555c45f4c7cf3"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T23:08:11+00:00",
+      "note": "Submitted explicit browser inference, registration and projection pipeline with sequential integration tasks and real-photo QA.",
+      "evidence": "bcad710fbc9044b4ab97d90e6a6764a9b495fc6cddcda1c327586e31f8919132"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T23:10:59+00:00",
+      "note": "Define final composite scoring and corner handling, establish browser and mobile gates before algorithms, and explicitly verify single-photo, partial-failure, and late job behavior.",
+      "actor": "panorama_plan_review",
+      "evidence": "bcad710fbc9044b4ab97d90e6a6764a9b495fc6cddcda1c327586e31f8919132",
+      "verdict": "changes-requested"
+    },
+    {
+      "action": "rework",
+      "phase": "intent",
+      "at": "2026-12-02T23:10:59+00:00",
+      "note": "Reconcile AC-4 and AC-5 wording with the actual fallback, artifact and benchmark outcomes identified in review."
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T23:12:06+00:00",
+      "note": "Clarified final composite landmark scoring, corner panel choice, separate partial failures, and preserved correction state.",
+      "evidence": "96ab000d65ae354ac4058fbfacc7390eecd772d724c069a49477517e3e51fc3c"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T23:12:06+00:00",
+      "note": "Resubmitted with bootstrap ownership, browser and device budgets, scored final coordinates, panorama preview, and separate frontend recovery checks.",
+      "evidence": "bf5bf5bad414de8da7eabd9f034978424fc022224cb73748af10b0239e24fd4a"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T23:12:51+00:00",
+      "note": "Re-review confirmed final-composite landmark checks, distinct corner and nonoverlap paths, browser setup and physical device gates, same-photo correction coverage, and separate recovery and late-result handling.",
+      "actor": "panorama_plan_review",
+      "evidence": "bf5bf5bad414de8da7eabd9f034978424fc022224cb73748af10b0239e24fd4a",
+      "verdict": "pass"
     }
   ]
 }
