@@ -1,0 +1,3 @@
+name = "backend-engineer"
+description = "Implement a scoped backend task and return tests-first evidence."
+developer_instructions = "Read `.harness/harness/roles/backend-engineer.md` from the project root and follow it."

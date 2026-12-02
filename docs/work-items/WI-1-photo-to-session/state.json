@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "id": "WI-1",
+  "intent": "INT-1",
+  "history": [
+    {
+      "action": "create",
+      "phase": "intent",
+      "at": "2026-12-02T21:41:59+00:00",
+      "note": "Linked INT-1",
+      "evidence": "dfbc97ea4950d6737948c33c93c5b608565b8353f32f8174e99b53cd5addfe5c"
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T21:43:09+00:00",
+      "note": "Defined observable photo import, climb selection, logging, and persistence criteria.",
+      "evidence": "a4adf2dadda1fa7384cb82ce91d3a4ab4b93de5e9843259c420f1b7f8ddfed41"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T21:43:09+00:00",
+      "note": "Submitted the two-part browser prototype plan for review.",
+      "evidence": "e3a4f3a15d69985adf62f259234c0b8ead14b1d7bd3fcd60bbcaa2305c08ba4d"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T21:43:42+00:00",
+      "note": "AC-3 needs a declined confirmation test with no flash recorded. AC-4 needs to reopen the site in the same browser profile and log another outcome from the saved climb without reimporting or marking the photo.",
+      "actor": "plan-reviewer",
+      "evidence": "e3a4f3a15d69985adf62f259234c0b8ead14b1d7bd3fcd60bbcaa2305c08ba4d",
+      "verdict": "changes-requested"
+    },
+    {
+      "action": "rework",
+      "phase": "intent",
+      "at": "2026-12-02T21:44:56+00:00",
+      "note": "The owner explicitly specified a mobile-first website in INT-2. Update the accepted first-release specification to record that requirement."
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T21:44:57+00:00",
+      "note": "Accepted the first-slice specification for a mobile-first website with local photo and session persistence.",
+      "evidence": "d0fe421499efd28eac24622b11f90acda53d406611b2001df580baff8664c05a"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T21:44:57+00:00",
+      "note": "Submitted the mobile-first website plan with negative flash-confirmation and return-to-site checks.",
+      "evidence": "7ad02218df43d349d046b1670fccefb63d52e3eec0e3a82b31115225a6811d0d"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T21:45:16+00:00",
+      "note": "The revised plan covers declined flash confirmation, logging again after reopening the website, all three image formats, and the mobile-first viewport. No blocking findings.",
+      "actor": "plan-reviewer",
+      "evidence": "7ad02218df43d349d046b1670fccefb63d52e3eec0e3a82b31115225a6811d0d",
+      "verdict": "pass"
+    }
+  ]
+}

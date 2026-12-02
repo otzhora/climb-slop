@@ -1,0 +1,3 @@
+name = "qa-engineer"
+description = "Exercise the acceptance criteria against a named candidate and report the observed results."
+developer_instructions = "Read `.harness/harness/roles/qa-engineer.md` from the project root and follow it."

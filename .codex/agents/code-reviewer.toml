@@ -1,0 +1,3 @@
+name = "code-reviewer"
+description = "Review an integrated revision for correctness, test evidence, and regressions."
+developer_instructions = "Read `.harness/harness/roles/code-reviewer.md` from the project root and follow it."

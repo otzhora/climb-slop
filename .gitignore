@@ -1,0 +1,4 @@
+__pycache__/
+docs/work-items/.harness-*.lock
+docs/work-items/.harness-*/
+docs/work-items/WI-*/.record-*

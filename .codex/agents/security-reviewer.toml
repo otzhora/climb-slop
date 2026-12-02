@@ -1,0 +1,3 @@
+name = "security-reviewer"
+description = "Review changed trust boundaries and recommend defensive fixes and checks."
+developer_instructions = "Read `.harness/harness/roles/security-reviewer.md` from the project root and follow it."

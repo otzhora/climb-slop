@@ -1,0 +1,3 @@
+name = "business-analyst"
+description = "Turn product intent into observable acceptance criteria and resolve scope ambiguity."
+developer_instructions = "Read `.harness/harness/roles/business-analyst.md` from the project root and follow it."
