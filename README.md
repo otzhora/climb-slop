@@ -1,12 +1,13 @@
 # Climb Slop
 
-A mobile-first website for tracking indoor bouldering sessions. Save climbs by selecting holds on a wall photo, then use those saved climbs to log attempts, sends, and flashes.
+A mobile-first website concept for tracking indoor bouldering sessions. The goal is to keep the context of a climb alongside attempts, sends, and flashes.
 
 - [Product idea](docs/idea/idea.md)
+- [Draft product and architecture outline](docs/idea/discovery.md)
 - [Roadmap](docs/idea/roadmap.md)
 - [First work item](docs/work-items/WI-1-photo-to-session/spec.md)
 
-This repository currently contains the project harness and the first implementation plan.
+The repository contains the project harness and discovery records.
 
 ```sh
 git clone --recurse-submodules https://github.com/otzhora/climb-slop.git

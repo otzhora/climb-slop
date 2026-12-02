@@ -1,16 +1,18 @@
-# WI-1 — Save a climb from a wall photo and log it
+# WI-1 — Define the product and architecture
 
 Intent — [INT-1](../../idea/intents/INT-1-digitized-bouldering-gym.md)
 
 First-release format — [INT-2](../../idea/intents/INT-2-mobile-first-website.md)
 
+Discovery-first direction — [INT-3](../../idea/intents/INT-3-discovery-before-build.md)
+
 ## Scope and assumptions
 
-A climber can use the mobile-first website to turn a wall photo into a reusable climb and log it in one ongoing session. Assume a single browser profile, local storage, manual hold selection, and a gym-specific grade entered as text. This item covers photo import, saved climbs, and an ongoing session. Session history, hold detection, and shared gym records are later roadmap items.
+Produce a product and architecture outline that explains who Climb Slop could serve, what to test first, and how a mobile-first website could grow into a shared gym catalog. Use public evidence and a documented workflow walkthrough. Plan field validation where public evidence cannot answer the question. Scope is analysis and project records. Production features, deployment, and recruiting are outside this item.
 
 ## Acceptance criteria
 
-- AC-1 — On a phone-sized screen, import a JPEG, PNG, or WebP wall photo from the device and see the complete photo. If a file cannot be decoded, show an error and keep the current photo and hold selection available.
-- AC-2 — Tap to mark holds and remove an incorrect mark before saving. Save at least one selected hold as a named climb with an optional gym grade. Reopen the climb and see its marks on the same points of the photo, including after rotating or resizing the screen.
-- AC-3 — From a saved climb, log an attempt, send, or flash with an optional comment and immediately see the climb and outcome in the ongoing session. A flash is a send on the first-ever attempt and requires the climber to confirm that fact. A prior logged outcome for that climb rules out a later flash in this session.
-- AC-4 — After refreshing or reopening the site in the same browser profile, the saved climb, photo, hold marks, and session outcomes remain available. Opening a climb to log it again requires no new photo or hold selection.
+- AC-1 — Name the first user, their recurring problem, how they handle it today, and what would make this product worth switching to. Compare at least two relevant alternatives from primary sources and distinguish known capabilities from hypotheses about demand and willingness to pay.
+- AC-2 — Compare a photo-first flow and a quick-log-first flow. Describe first use, repeat use, and what the climber sees after a wall reset. Recommend the smallest testable promise and identify what evidence could reverse the recommendation.
+- AC-3 — Outline a mobile-web architecture and its data model, including who controls photos and log entries, how climbs remain identifiable after resets, and where hold suggestions would fit. Compare local and hosted persistence and document the provisional choice and its conditions in ADR-1.
+- AC-4 — Give the owner a validation plan with observable measures, provisional pass or pivot criteria, and a named next decision. Keep research findings separate from field results that still need to be gathered.

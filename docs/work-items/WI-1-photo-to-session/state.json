@@ -61,6 +61,43 @@
       "actor": "plan-reviewer",
       "evidence": "7ad02218df43d349d046b1670fccefb63d52e3eec0e3a82b31115225a6811d0d",
       "verdict": "pass"
+    },
+    {
+      "action": "owner-plan-changes",
+      "phase": "plan-reviewed",
+      "at": "2026-12-02T21:54:25+00:00",
+      "note": "Make WI-1 product and architecture discovery. Defer the earlier photo-to-session implementation plan until discovery informs the MVP.",
+      "actor": "owner",
+      "evidence": "7ad02218df43d349d046b1670fccefb63d52e3eec0e3a82b31115225a6811d0d"
+    },
+    {
+      "action": "rework",
+      "phase": "intent",
+      "at": "2026-12-02T21:54:26+00:00",
+      "note": "Revise the specification from website implementation to product and architecture discovery, following INT-3."
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T21:56:16+00:00",
+      "note": "Specified the business discovery, workflow comparison, architecture outline, and validation decision.",
+      "evidence": "07fc9cb06b657e78b9c86d119c89cf42da8ced9b94a0787b91ec6d7d36b40472"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T21:56:16+00:00",
+      "note": "Submitted the updated discovery-only plan for review.",
+      "evidence": "0e2a7266bcdf942a632a4e13957fbb13a9e78a97a549a87644359840ab430aea"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T21:57:04+00:00",
+      "note": "All four criteria have feasible desk-research checks. The outline identifies field evidence still pending. No blockers.",
+      "actor": "plan-reviewer",
+      "evidence": "0e2a7266bcdf942a632a4e13957fbb13a9e78a97a549a87644359840ab430aea",
+      "verdict": "pass"
     }
   ]
 }

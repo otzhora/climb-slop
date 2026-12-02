@@ -1,33 +1,45 @@
-# WI-1 — Implementation plan
+# WI-1 — Discovery plan
 
-Build a mobile-first website with Vite and TypeScript. Design the flow for touch and test it at a narrow phone viewport. Store each saved climb with its photo blob and hold positions normalized to the displayed image bounds in IndexedDB. Store session entries keyed to the climb ID, with one entry per logged outcome. Use a real browser with a fresh profile to test storage and screen resizing. Show save errors at the entry point and update the UI as saved only after the write succeeds.
+Use the [draft project outline](../../idea/discovery.md) as a starting point. Review the product case, pressure-test the proposed architecture against realistic gym scenarios, and reconcile both into a recommendation for the owner. The roadmap will place discovery before any website build.
 
-TASK-1 establishes the site and browser test runner. TASK-2 adds session logging on top of the saved-climb flow and verifies the complete loop. The handoff between tasks is a saved climb with a stable ID that can be opened from the site after a reload. After integration, QA will exercise the visible flow at phone size using a wall-photo fixture, reject an invalid import without losing existing selections, and resize after placing marks. QA will decline flash confirmation and verify that no flash appears, then close and reopen the site in the same browser profile and log another outcome from an existing climb. Record the browser and viewport in `verify.md`.
-
-## TASK-1 — Import a photo and save a climb
+## TASK-1 — Test the product case on paper
 
 ### Outcome
 
-AC-1 and AC-2. Import a photo or see a recoverable error, mark and remove holds, save a named climb with an optional grade, and reopen it with aligned marks after a resize or reload.
+AC-1 and AC-2. Identify the first user and their current alternatives. Compare photo-first and quick-log-first across first use, repeat use, and a wall reset. Recommend a testable product promise and the evidence that would change it.
 
 ### Scope and context
 
-Own `src/`, `index.html`, project package and browser-test configuration, `.gitignore`, `tests/photo-climb.spec.ts`, and `tests/fixtures/`. Wire the build check and browser tests into `harness.toml`, `docs/standards/STD-1-testing.md`, and the existing project workflow. Document how to start the website and run its checks in `README.md`. Use committed fixtures the project can redistribute. Expose a saved-climb surface and a persistence module that TASK-2 can extend. Use the root path as the website's normal entry point.
+Own the audience, market comparison, and workflow sections of [the outline](../../idea/discovery.md). Use [INT-1](../../idea/intents/INT-1-digitized-bouldering-gym.md) and [INT-2](../../idea/intents/INT-2-mobile-first-website.md). Use official descriptions for competitor capabilities and label the remaining claims as hypotheses. Compare the effort to log a known climb, an unmapped climb, and a second climb from the same photo.
 
 ### Checks and return
 
-Set up the test runner and minimal page. Before adding photo and climb behavior, run the browser tests for importing valid JPEG, PNG, and WebP photos, preserving a draft after a failed import, removing a mark, and reopening a saved climb at another viewport size. Expect failures at the missing import/save behavior. Rerun the same tests after implementation and check that a complete photo, selected coordinates, and grade survive. Return the red and green results, exact run commands, and the saved-climb ID and persistence interface for TASK-2.
+No runtime behavior changes, so propose a tests-first exception for this document. As the substitute, trace each competitor claim to its source and walk both flows through those three cases and a reset. Return the comparison, recommendation, and remaining unknowns.
 
-## TASK-2 — Log saved climbs in a session
+## TASK-2 — Pressure-test the architecture
 
 ### Outcome
 
-AC-3 and AC-4. Log a stored climb with an attempt, send, or confirmed flash and optional comment. After a reload, see those entries and reuse the saved climb without importing a photo again.
+AC-3. Outline the data and component boundaries for the recommended pilot and the path to shared walls. Explain local versus hosted data, reset behavior, photo and log ownership, and where computer vision could assist.
 
 ### Scope and context
 
-Start after TASK-1. Own the session UI and data operations in `src/` and `tests/session.spec.ts`. Use the saved climb ID from TASK-1 and keep the photo workflow intact. Store a flash as one entry with the flash outcome. Check for prior outcomes and write a new entry in the same storage transaction to keep the flash rule consistent across tabs.
+Use the product comparison from TASK-1 and the scenario walkthrough in the outline. Own the architecture section of [the outline](../../idea/discovery.md) and [ADR-1](../../arch/ADR-1-pilot-data-boundary.md). Keep the ADR proposed until the owner accepts the tradeoff. Examine partial resets, ambiguous holds, storage loss, and a second climber logging a published problem with private notes.
 
 ### Checks and return
 
-Before session edits, run a browser test that creates two climbs and logs an attempt and send on one. On the other, decline first-attempt confirmation and assert that zero flash entries were written, then confirm a flash. Check that a later flash is rejected on a climb with prior activity. Refresh to verify comments and outcomes, then close the tab and open the site again in the same browser profile. Reopen a saved climb and log another outcome without importing a photo or marking holds. Expect failure at the missing logging controls. Rerun that test and TASK-1's browser tests after implementation. Return red and green evidence, the results of the full checks, and any persistence decisions that affect subsequent session-history work.
+No production code is in scope. As a substitute for a failing runtime test, trace the same log through a grade correction, a real hold change, and a second-device read of a published climb. Record how the current and historical identities resolve. Return the data model, architectural options, and the conditions for changing the pilot data boundary.
+
+## TASK-3 — Give the owner a build decision
+
+### Outcome
+
+AC-4. Connect the findings to a small validation plan, with clear measures and a decision about what should be built first.
+
+### Scope and context
+
+After TASK-1 and TASK-2, own the validation section of [the outline](../../idea/discovery.md) and align the [roadmap](../../idea/roadmap.md). For future fieldwork, describe how to observe willing climbers and staff without recruiting or collecting photos in this item. Treat proposed timings and sample sizes as pilot targets.
+
+### Checks and return
+
+Use a documentation check in place of a failing runtime test. Confirm that each proposed validation activity addresses a named risk and has an observation that would change the next build decision. QA should independently read the outline and ADR, trace one climb through the candidate workflows and a reset, and record a result for every acceptance criterion. Run the harness record check and full suite before handoff.
