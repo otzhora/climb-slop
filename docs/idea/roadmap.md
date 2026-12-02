@@ -6,7 +6,7 @@ Learn whether a mobile-first website can make ordinary indoor bouldering climbs 
 
 ## Now
 
-- **RM-8 — Define the product and architecture.** Compare target users and alternatives, outline two logging workflows and the data behind them, and give the owner a validation plan and a decision about which pilot to run. [WI-1](../work-items/WI-1-photo-to-session/spec.md) · [Draft outline](discovery.md) · [ADR-1](../arch/ADR-1-pilot-data-boundary.md)
+- **RM-8 — Define the product and architecture.** Compare target users and alternatives, outline two logging workflows and the data behind them, and give the owner a validation plan and a decision about which pilot to run. [WI-1](../work-items/WI-1-project-discovery/spec.md) · [Draft outline](discovery.md) · [ADR-1](../arch/ADR-1-pilot-data-boundary.md)
 
 ## Next
 

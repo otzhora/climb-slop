@@ -1,6 +1,6 @@
 # Climb Slop discovery outline
 
-This is a working hypothesis for [WI-1](../work-items/WI-1-photo-to-session/spec.md), grounded in public product and browser documentation. Gym-floor behavior, retention, and willingness to pay still need evidence.
+This is a working hypothesis for [WI-1](../work-items/WI-1-project-discovery/spec.md), grounded in public product and browser documentation. Gym-floor behavior, retention, and willingness to pay still need evidence.
 
 ## Who would use it and why
 

@@ -5,7 +5,7 @@ A mobile-first website concept for tracking indoor bouldering sessions. The goal
 - [Product idea](docs/idea/idea.md)
 - [Draft product and architecture outline](docs/idea/discovery.md)
 - [Roadmap](docs/idea/roadmap.md)
-- [First work item](docs/work-items/WI-1-photo-to-session/spec.md)
+- [First work item](docs/work-items/WI-1-project-discovery/spec.md)
 
 The repository contains the project harness and discovery records.
 

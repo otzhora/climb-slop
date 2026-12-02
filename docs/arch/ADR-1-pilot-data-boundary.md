@@ -15,4 +15,4 @@ Use browser-local storage for a short, private workflow pilot if a single device
 
 ## Validation and revisit conditions
 
-During [WI-1](../work-items/WI-1-photo-to-session/spec.md), trace a private log across a wall reset and reason through device loss. For any subsequent local pilot, verify photo import, quota errors, reload, and data loss on representative mobile browsers. If the valuable workflow turns out to be logging against someone else's catalog, choose a hosted pilot and verify permissions between two accounts before collecting real photos. Keep photo retention, private comments, and ownership explicit in either design.
+During [WI-1](../work-items/WI-1-project-discovery/spec.md), trace a private log across a wall reset and reason through device loss. For any subsequent local pilot, verify photo import, quota errors, reload, and data loss on representative mobile browsers. If the valuable workflow turns out to be logging against someone else's catalog, choose a hosted pilot and verify permissions between two accounts before collecting real photos. Keep photo retention, private comments, and ownership explicit in either design.
