@@ -1,4 +1,82 @@
 {
   "schema": 1,
-  "runs": []
+  "runs": [
+    {
+      "run": "wi1-discovery-lead-20261203",
+      "role": "lead-developer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:33:39+00:00"
+    },
+    {
+      "run": "wi-1-task-1-product-case",
+      "role": "business-analyst",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:33:39+00:00"
+    },
+    {
+      "run": "wi-1-task-2-pilot-architecture",
+      "role": "software-architect",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:33:39+00:00"
+    },
+    {
+      "run": "wi-1-task-3-validation-plan",
+      "role": "business-analyst",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:33:39+00:00"
+    },
+    {
+      "run": "wi1-discovery-review-20261203",
+      "role": "code-reviewer",
+      "model": "unknown",
+      "phase": "implemented",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:35:33+00:00"
+    },
+    {
+      "run": "wi1-discovery-rereview-20261203",
+      "role": "code-reviewer",
+      "model": "unknown",
+      "phase": "implemented",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:37:31+00:00"
+    },
+    {
+      "run": "wi1-discovery-qa-20261203",
+      "role": "qa-engineer",
+      "model": "unknown",
+      "phase": "reviewed",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-02T22:39:19+00:00"
+    }
+  ]
 }

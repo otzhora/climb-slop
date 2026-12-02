@@ -98,6 +98,63 @@
       "actor": "plan-reviewer",
       "evidence": "0e2a7266bcdf942a632a4e13957fbb13a9e78a97a549a87644359840ab430aea",
       "verdict": "pass"
+    },
+    {
+      "action": "approve-plan",
+      "phase": "plan-reviewed",
+      "at": "2026-12-02T22:23:36+00:00",
+      "note": "Owner approved the reviewed discovery plan in the Codex chat on 2026-12-03 (Asia/Yerevan).",
+      "actor": "owner",
+      "evidence": "0e2a7266bcdf942a632a4e13957fbb13a9e78a97a549a87644359840ab430aea",
+      "accept_open_findings": false
+    },
+    {
+      "action": "advance",
+      "phase": "implemented",
+      "at": "2026-12-02T22:33:40+00:00",
+      "note": "Integrated the verified documentation walkthroughs for TASK-1 through TASK-3.",
+      "evidence": "fb5692250a4d07f65672a51eed04a25b8e7bc1378c59b7755fa8ca00c5257080"
+    },
+    {
+      "action": "rework",
+      "phase": "approved",
+      "at": "2026-12-02T22:35:33+00:00",
+      "note": "AC-4 review requested changes. On a normal revisit both flows share recents. Count unprompted logging across the pilot and use comparable tasks to select the default."
+    },
+    {
+      "action": "advance",
+      "phase": "implemented",
+      "at": "2026-12-02T22:36:41+00:00",
+      "note": "Integrated the reviewed measurement-rule correction and its red and green documentation check.",
+      "evidence": "b2241349f4b0238c7d09055c65ddffd11471b2e0de1f10cd15448beb6e0232da"
+    },
+    {
+      "action": "advance",
+      "phase": "reviewed",
+      "at": "2026-12-02T22:37:31+00:00",
+      "note": "Independent re-review passed after AC-4 measurement correction.",
+      "evidence": "678f01acbcd7b7386f8df6061651a494bda4914a6e9905ac6d0c8a79f4fee7f1"
+    },
+    {
+      "action": "advance",
+      "phase": "qa-passed",
+      "at": "2026-12-02T22:39:19+00:00",
+      "note": "Independent document QA passed AC-1 through AC-4 on the reviewed candidate.",
+      "evidence": "79910742458bec1417a560a94aa56193ed1d2def7b104fb73289a492f15f34cc"
+    },
+    {
+      "action": "advance",
+      "phase": "verified",
+      "at": "2026-12-02T22:40:28+00:00",
+      "note": "Matched review and QA candidate and passed all final project checks.",
+      "evidence": "dabeb970e518629b639622979355224265ea3fd02e065ec8fe59459494aefa8a"
+    },
+    {
+      "action": "advance",
+      "phase": "done",
+      "at": "2026-12-02T22:40:28+00:00",
+      "note": "Recorded discovery handoff and the next owner decision.",
+      "evidence": "932f61c87cb926eed6fb7298a957d65a7fb4ed39d3fd318f7a1751ba7f2f3775"
     }
   ]
 }
