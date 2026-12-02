@@ -58,7 +58,8 @@ def check(root, staged=False, base=None):
     errors = []
     for prefix, old_names in earlier.items():
         for identifier, name in old_names.items():
-            if records[prefix].get(identifier) != name:
+            current_name = records[prefix].get(identifier)
+            if current_name is None or (prefix != "WI" and current_name != name):
                 errors.append(f"{identifier}: committed record paths must be retained ({name}).")
             elif prefix == "INT":
                 path = RECORDS[prefix] / name
@@ -68,12 +69,14 @@ def check(root, staged=False, base=None):
         directory = ITEMS / name
         try:
             _, state, usage = read_item(directory, read, records["INT"])
-            if earlier["WI"].get(identifier) == name:
-                previous_state = read_json(old_read(directory / "state.json"), "history")
-                previous_usage = read_json(old_read(directory / "usage.json"), "runs")
+            previous_name = earlier["WI"].get(identifier)
+            if previous_name is not None:
+                previous_directory = ITEMS / previous_name
+                previous_state = read_json(old_read(previous_directory / "state.json"), "history")
+                previous_usage = read_json(old_read(previous_directory / "usage.json"), "runs")
                 if state["intent"] != previous_state["intent"] or state["schema"] != previous_state["schema"]:
                     raise HarnessError("The linked intent and lifecycle schema are immutable.")
-                old_log = old_read(directory / "log.md").rstrip().splitlines()
+                old_log = old_read(previous_directory / "log.md").rstrip().splitlines()
                 if read(directory / "log.md").splitlines()[:len(old_log)] != old_log:
                     raise HarnessError("The activity log is append-only. Add a dated correction entry.")
                 for previous, current, label in ((previous_state["history"], state["history"], "Lifecycle history"),

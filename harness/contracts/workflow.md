@@ -13,6 +13,8 @@ The project keeps its records under the fixed layout below. The repository-level
 
 Use `intent`, `adr`, `standard`, `debt`, and `new` to allocate record numbers. Reference full IDs in prose and links, e.g. `[ADR-2](../../arch/ADR-2-expire-download-links.md)`. Add standards to the standards index using their `STD` IDs. `index INT`, `index ADR`, `index STD`, `index DEBT`, and `index WI` list records in numeric order. The harness allocates the next ID in the current checkout. The lead creates records in a shared checkout or coordinates numbering across branches. The merge check rejects a duplicate ID in the combined tree.
 
+A work-item folder can change its descriptive slug while retaining its WI ID. Update its links and keep the linked intent and append-only histories intact.
+
 ## Lifecycle
 
 | Phase reached | Evidence |

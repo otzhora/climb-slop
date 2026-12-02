@@ -271,6 +271,32 @@ class HarnessTests(unittest.TestCase):
                          encoding="utf-8")
         self.cli("check", "--base", "HEAD", fails="Lifecycle history is append-only")
 
+    def test_work_item_rename_retains_history_by_id(self):
+        self.new_item()
+        self.log(1, "Decision", "Use a separate file store")
+        self.cli("usage", "record", "WI-1", "--run", "old-run", "--role", "lead", "--source", "unavailable")
+        self.git("add", ".")
+        self.git("commit", "-m", "Initial work item")
+
+        renamed = self.item.with_name("WI-1-export-discovery")
+        self.git("mv", self.item.relative_to(self.project).as_posix(), renamed.relative_to(self.project).as_posix())
+        self.item = renamed
+        self.cli("check", "--staged")
+        self.cli("check", "--base", "HEAD")
+        self.assertIn(renamed.name, self.cli("index", "WI"))
+
+        for name, original, replacement, error in (
+            ("log.md", "file store", "database", "activity log is append-only"),
+            ("state.json", "Linked INT-1", "Rewrote the original event", "Lifecycle history is append-only"),
+            ("usage.json", "old-run", "rewritten-run", "Usage history is append-only"),
+        ):
+            with self.subTest(name=name):
+                original_text = (self.item / name).read_text(encoding="utf-8")
+                self.assertIn(original, original_text)
+                self.edit(name, original_text.replace(original, replacement))
+                self.cli("check", "--base", "HEAD", fails=error)
+                self.edit(name, original_text)
+
     def test_git_hook_rejects_an_invalid_commit(self):
         self.new_item()
         self.git("config", "core.hooksPath", ".githooks")
