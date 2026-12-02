@@ -1,11 +1,7 @@
 # Climb Slop
 
-Climb Slop is a session tracker for indoor bouldering. Two problems at the same grade can ask for very different things depending on wall angle, balance, power, and technique. Filming can capture a hard attempt, but it's inconvenient in a busy gym and leaves many ordinary climbs out of the training log.
+Climb Slop is a mobile-first website for exploring indoor bouldering walls. Open a gym, move between walls, and zoom into a section to see the holds and the problems that use them. A problem should be easy to pick out in the photo, even when another line crosses it or reuses some of its holds. [INT-4](intents/INT-4-digital-wall-first.md) · [INT-2](intents/INT-2-mobile-first-website.md)
 
-Take a photo of a wall, select the holds that make up a boulder problem, and save it. Bring the problem back up during a session to log attempts, sends, flashes, and notes. A photo keeps the climb recognizable, while grade and style give the log more context over time.
+Start with one gym. Use a photo to suggest individual holds, then let a person fix missed, extra, or misplaced marks. Select those holds to mark a problem and open it again to see the line highlighted on the wall. The first experience should make people want to explore the next wall and mark another problem. Chalk, shadows, nearby holds, and wall graphics give the recognition experiment realistic cases to handle.
 
-The first release is a mobile-first website so climbers can try this flow on their phones as the prototype evolves.
-
-Computer vision could suggest holds on the photo. In gyms that set by color, the app could also suggest a group of holds as a starting point. Chalk, lighting, overlapping colors, and unusual sets make editing the suggestions part of the workflow.
-
-The longer-term goal is a shared map of a gym. Climbers and gym staff can map walls and save problems, and other climbers can log against those same problems. When the gym resets a wall, earlier sessions should still show the climbs they refer to.
+Once the wall experience works, add the tools to keep a gym's walls and problems current. Shared publishing and session logs can follow. Climbers could then record attempts, sends, and notes against a specific problem and reopen the version they climbed after a reset. [INT-1](intents/INT-1-digitized-bouldering-gym.md)

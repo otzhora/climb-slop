@@ -1,5 +1,7 @@
 # Climb Slop discovery outline
 
+This records WI-1's earlier logging-first proposal. See [WI-2](../work-items/WI-2-digital-gym-wall/spec.md) for the current wall-first build.
+
 This is a working hypothesis for [WI-1](../work-items/WI-1-project-discovery/spec.md), grounded in public product and browser documentation. Gym-floor behavior, retention, and willingness to pay still need evidence.
 
 ## Who would use it and why
@@ -66,4 +68,4 @@ The sample size and cutoffs are proposed learning targets. Record the counts and
 
 ### Owner decision on the first build
 
-Decide whether to authorize [RM-1](roadmap.md#next) as a private, browser-local quick-log-first comparison pilot under the proposed [ADR-1](../arch/ADR-1-pilot-data-boundary.md) boundary. The smallest build saves a distinguishing label and an attempt or send, reopens recents and the saved result on the same phone, and lets participants exercise manual marking on a reusable image as part of the comparison. The owner can approve that scope and its same-phone and storage-loss tradeoff, or ask for a revised pilot if the tradeoff is unacceptable. Use the observations above to decide whether to continue with quick logging, change the default to photo-first, compare a seeded wall, or revisit the product need.
+Decide whether to authorize [RM-1](roadmap.md#later) as a private, browser-local quick-log-first comparison pilot under the proposed [ADR-1](../arch/ADR-1-pilot-data-boundary.md) boundary. The smallest build saves a distinguishing label and an attempt or send, reopens recents and the saved result on the same phone, and lets participants exercise manual marking on a reusable image as part of the comparison. The owner can approve that scope and its same-phone and storage-loss tradeoff, or ask for a revised pilot if the tradeoff is unacceptable. Use the observations above to decide whether to continue with quick logging, change the default to photo-first, compare a seeded wall, or revisit the product need.

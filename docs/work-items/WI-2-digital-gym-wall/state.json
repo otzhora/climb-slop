@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "id": "WI-2",
+  "intent": "INT-4",
+  "history": [
+    {
+      "action": "create",
+      "phase": "intent",
+      "at": "2026-12-02T22:54:02+00:00",
+      "note": "Linked INT-4",
+      "evidence": "6ca3e038b0d23538f5d23fe73ce68c25a8cdd10ce6b57de46133b81e7a129a22"
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T22:55:32+00:00",
+      "note": "Recorded the wall-first product promise and observable criteria for navigation, hold recognition and correction, and marking problems.",
+      "evidence": "a90b0564238a2ba7cd60f4804632b287e2eb040ae44b19f2205d63d9ecd52752"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T22:55:32+00:00",
+      "note": "Submitted the mobile-web prototype plan, local recognition benchmark, and normal-path browser QA.",
+      "evidence": "c17780c379e66738090f441542b020b9e4d816a8928450dcadc2ece5f6cb4f14"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T22:57:05+00:00",
+      "note": "Separate development and held-out photos, bound asset sourcing, and score the browser path. Bind holds and routes to a photo and protect against stale results. Cover unsupported imports, detector errors, empty results, and on-device processing through browser QA and security review.",
+      "actor": "wall_plan_review",
+      "evidence": "c17780c379e66738090f441542b020b9e4d816a8928450dcadc2ece5f6cb4f14",
+      "verdict": "changes-requested"
+    },
+    {
+      "action": "rework",
+      "phase": "intent",
+      "at": "2026-12-02T22:58:16+00:00",
+      "note": "Reopen specification for benchmark, photo identity, and recovery clarifications requested in review."
+    },
+    {
+      "action": "advance",
+      "phase": "specified",
+      "at": "2026-12-02T22:58:16+00:00",
+      "note": "Recorded photo-scoped state, independent browser recognition evidence, and acceptance criteria for each recovery path.",
+      "evidence": "41a99baa4f457ac26a7a4b9fd18c51a1bb29cc2f68446051040da6b38c2fc0ee"
+    },
+    {
+      "action": "advance",
+      "phase": "planned",
+      "at": "2026-12-02T22:58:16+00:00",
+      "note": "Resubmitted after the first review with bounded fixture sourcing, exact browser benchmark, and explicit recovery and security verification.",
+      "evidence": "567b3d08f77c95ecf90b4f4e1e02b0e50a0ec334b86642cab77ccbb6a217ff59"
+    },
+    {
+      "action": "plan-review",
+      "phase": "planned",
+      "at": "2026-12-02T22:59:04+00:00",
+      "note": "Re-review confirmed independent browser-path holdout, bounded photo sourcing, photo-scoped marks and stale-state protection, and distinct recovery/security QA. No blockers. Photo and model permission, usable held-out photos, and measured recognition quality are implementation gates.",
+      "actor": "wall_plan_review",
+      "evidence": "567b3d08f77c95ecf90b4f4e1e02b0e50a0ec334b86642cab77ccbb6a217ff59",
+      "verdict": "pass"
+    }
+  ]
+}

@@ -2,21 +2,25 @@
 
 ## Direction
 
-Learn whether a mobile-first website can make ordinary indoor bouldering climbs easy to log and recognize later. Start with individual value at a commercial gym, then use evidence to decide whether to invest in shared walls or hold detection. The direction comes from [INT-1](intents/INT-1-digitized-bouldering-gym.md), the website format from [INT-2](intents/INT-2-mobile-first-website.md), and discovery-first sequencing from [INT-3](intents/INT-3-discovery-before-build.md).
+Make the digital wall enjoyable to explore and use. Start with a mobile-first website for one gym. Move between walls, zoom into photos, see recognized holds, and mark problems so each line is easy to find on the wall. The owner has never seen KAYA or Stōkt used at their gym. The first build is for someone who wants to explore and mark their own gym wall. [INT-4](intents/INT-4-digital-wall-first.md) · [INT-2](intents/INT-2-mobile-first-website.md)
 
 ## Now
 
-- **RM-8 — Define the product and architecture.** Give the owner the pilot recommendation, validation criteria, and proposed storage boundary for a first-build decision. [WI-1](../work-items/WI-1-project-discovery/spec.md) · [Discovery and validation plan](discovery.md#evidence-that-would-change-the-plan) · [ADR-1](../arch/ADR-1-pilot-data-boundary.md)
+- **RM-9 — Explore a digital gym wall and mark a problem.** From one demo gym, open either of two wall sections and zoom to individual holds. Run recognition on a wall photo, correct its suggestions, and tap holds to mark a problem. Open the marked problem to highlight exactly its holds. Check the recognition on representative real photos and the full interaction on a phone-sized browser. [WI-2](../work-items/WI-2-digital-gym-wall/spec.md)
 
 ## Next
 
-- **RM-1 — Test the smallest logging workflow.** Start if the owner authorizes the pilot and its storage boundary. The recommendation is a private, browser-local quick log with recents and a reusable photo for a manual-marking comparison. Compare in-session completion, repeat-log time, and verified line matches to choose the default. Use overall unprompted logging to decide whether to continue. [Owner decision on the first build](discovery.md#owner-decision-on-the-first-build)
-- **RM-2 — Keep a session history.** If RM-1 shows repeat use, verify that a climber can revisit two sessions and distinguish attempts, sends, and flashes. Validate how history survives a reset and revisit durability before asking users to depend on it.
-- **RM-3 — Add climb context.** Evaluate whether wall angle or movement tags help climbers answer a real question about their progress across sessions. Try simple filters once logs contain enough relevant climbs.
+- **RM-4 — Improve hold recognition on more walls.** Once the first recognition pass works, use its misses and false positives to choose photos with harder conditions, such as chalk, shadows, or neighbouring holds. Measure whether people need fewer corrections across those conditions.
+- **RM-6 — Make one gym's walls and problems reusable.** Once browsing and marking work, add persistent editing and a small wall and problem catalog. A maintainer can reopen, correct, and retire a problem after a reset. Explore publishing when a gym has someone who can keep the catalog current.
 
 ## Later
 
-- **RM-4 — Suggest holds from a photo.** Revisit when manual selection is a measured barrier. Compare corrected identification and time against manual marking on a representative photo set.
-- **RM-5 — Suggest climbs by color.** Revisit after hold suggestions work reliably and a gym confirms sets are grouped by color. Test chalked and mixed-color holds before relying on grouping.
-- **RM-6 — Share one gym's walls and problems.** Revisit if seeded problems improve identification or climbers want to reuse published problems, and a named maintainer can keep one wall current through a reset. A second climber should be able to log a published problem from their own phone without losing private log history on reset.
-- **RM-7 — Expand gym management.** Revisit staff publishing controls, contributor corrections, and multi-gym discovery after a shared pilot shows how wall updates are maintained and who values the service.
+- **RM-5 — Suggest problem groups.** Once individual holds are reliable, see whether color or other cues would save taps in gyms that use those cues. Check chalked and mixed-color holds and keep assignment editable.
+- **RM-1 — Log an attempt or send on a marked problem.** Revisit once people find and reuse marked problems. Test picking a problem during a session and finding the result again later.
+- **RM-2 — Keep a session history.** Revisit when climbers depend on saved outcomes. Check that history survives resets and distinguishes attempts, sends, and flashes.
+- **RM-3 — Add climb context.** Revisit when climbers have enough recorded sessions to see whether grade, angle, and movement tags help them track progress.
+- **RM-7 — Expand gym management.** Revisit staff controls, contributor corrections, and multiple gyms after one maintained catalog proves useful.
+
+## Completed discovery
+
+- **RM-8 — Define the product and architecture.** WI-1 compared existing tools, two logging workflows, and storage options. Its logging walkthrough and the proposed pilot data boundary remain references for the future logging slice. [WI-1](../work-items/WI-1-project-discovery/spec.md) · [Discovery](discovery.md) · [ADR-1](../arch/ADR-1-pilot-data-boundary.md)
