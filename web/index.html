@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101411">
+    <title>Wall explorer · Climb Slop</title>
+    <link rel="stylesheet" href="./wall/explorer.css">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page header-inner">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><path d="m7 25 6.5-13 3.5 6 3.5-9 6.5 16H7Z" fill="#131711"/><circle cx="23.5" cy="9" r="1.5" fill="#131711"/></svg>
+          <span>Climb Slop</span>
+        </div>
+        <a class="credit" href="./fixtures/credits.txt" target="_blank" rel="noopener">Photo credits</a>
+      </div>
+    </header>
+    <main class="page">
+      <div class="page-intro">
+        <div>
+          <p class="gym-name">Seattle Bouldering Project</p>
+          <h1>Wall explorer</h1>
+        </div>
+        <button type="button" class="button button-primary import-trigger" id="open-import">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+          Import photos
+        </button>
+      </div>
+      <nav class="walls" id="walls" aria-label="Wall sections"></nav>
+      <div class="workspace">
+        <section class="viewer" aria-labelledby="wall-name">
+          <div class="viewer-header">
+            <div class="viewer-title">
+              <h2 id="wall-name"></h2>
+              <span id="view-kind" class="view-kind"></span>
+            </div>
+            <div id="view-control" class="view-control" hidden><select id="views" aria-label="Wall view"></select></div>
+          </div>
+          <div class="stage-shell">
+            <div id="stage" class="stage" tabindex="0" role="region" aria-label="Interactive wall photo" aria-describedby="stage-hint">
+              <div id="image-layer" class="image-layer">
+                <img id="wall-image" alt="" draggable="false">
+                <div id="hold-layer" class="hold-layer"></div>
+              </div>
+            </div>
+            <div class="zoom-controls" aria-label="Wall zoom">
+              <button id="zoom-out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <output id="zoom-level">100%</output>
+              <button id="zoom-in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+              <button id="zoom-fit" type="button" aria-label="Fit wall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v4m10-4h4v4m0 6v4h-4m-6 0H5v-4"/></svg></button>
+            </div>
+          </div>
+          <div class="viewer-tools">
+            <div id="modes" class="tools" role="group" aria-label="Wall tools">
+              <button type="button" aria-pressed="true" data-mode="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v5c0 4-2.7 7-6.5 7h-1c-2 0-3.2-1-4.2-2.4L4.2 13a1.5 1.5 0 0 1 2.4-1.8L9 14"/></svg><span id="explore-label">Explore</span></button>
+              <button type="button" aria-pressed="false" data-mode="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8m-4-4v8"/></svg>Add hold</button>
+              <button type="button" aria-pressed="false" data-mode="move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18m-6-6-3-3-3 3m6 12-3 3-3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg>Move hold</button>
+              <button type="button" aria-pressed="false" data-mode="remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14m-9-3h4m3 3-.7 13H7.7L7 7m3 4v5m4-5v5"/></svg>Remove hold</button>
+            </div>
+            <p id="stage-hint" class="stage-hint"></p>
+          </div>
+          <p id="wall-status" class="wall-status" role="status" hidden></p>
+        </section>
+        <aside class="problem-panel" aria-labelledby="problems-heading">
+          <div class="problem-header">
+            <div class="problem-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 18 5-5 3 1 4-7"/><circle cx="5" cy="19" r="2"/><circle cx="11" cy="12" r="2"/><circle cx="18" cy="5" r="2"/></svg></div>
+            <h2 id="problems-heading">Problems</h2>
+          </div>
+          <div id="problems" class="problems"></div>
+          <p id="no-problems" class="no-problems" hidden>Mark holds to create your first problem on this view.</p>
+          <button type="button" id="new-problem" class="button button-outline new-problem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>New problem
+          </button>
+          <form id="problem-form" class="problem-form" hidden>
+            <label for="problem-name">Problem name</label>
+            <input id="problem-name" name="name" type="text" maxlength="60" placeholder="Name your problem" required>
+            <p id="problem-count" class="problem-count" role="status"></p>
+            <div class="problem-actions">
+              <button id="cancel-problem" class="button button-quiet" type="button">Cancel</button>
+              <button id="save-problem" class="button button-primary" type="submit">Save problem</button>
+            </div>
+          </form>
+          <div class="legend"><span><i class="legend-mark" aria-hidden="true"></i>Hold</span><span><i class="legend-mark legend-selected" aria-hidden="true"></i>Problem hold</span></div>
+        </aside>
+      </div>
+    </main>
+
+    <dialog id="import-dialog" aria-labelledby="import-heading">
+      <form id="import-form">
+        <header class="dialog-header">
+          <div><h2 id="import-heading">Import photos</h2><p id="import-wall"></p></div>
+          <button type="button" id="close-import" class="button button-quiet dialog-close" aria-label="Close import">×</button>
+        </header>
+        <div class="import-tabs" role="group" aria-label="Photo count">
+          <button type="button" id="single-import" aria-pressed="true">Single photo</button>
+          <button type="button" id="pair-import" aria-pressed="false">Photo pair</button>
+        </div>
+        <div id="import-single-fields" class="import-fields">
+          <label for="photo">Wall photo</label>
+          <input type="file" id="photo" accept="image/jpeg,image/png">
+        </div>
+        <div id="import-pair-fields" class="import-fields" hidden>
+          <p>For a panorama, upload the left photo first. Aim for about 40% overlap on the same wall face. Link the photos to keep each face separate.</p>
+          <label for="left-photo">Left photo</label>
+          <input type="file" id="left-photo" accept="image/jpeg,image/png">
+          <label for="right-photo">Right photo</label>
+          <input type="file" id="right-photo" accept="image/jpeg,image/png">
+        </div>
+        <p id="import-status" class="import-status" role="status" hidden></p>
+        <div id="preview" class="preview" hidden>
+          <h3>Panorama preview</h3>
+          <img id="preview-image" alt="Preview of the stitched wall photos">
+        </div>
+        <div class="import-actions">
+          <button type="submit" id="open-photo" class="button button-primary">Open photo</button>
+          <button type="button" id="link-photos" class="button button-outline" hidden>Link panels</button>
+          <button type="button" id="stitch-photos" class="button button-primary" hidden>Build panorama</button>
+          <button type="button" id="accept-panorama" class="button button-primary" hidden>Accept panorama</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

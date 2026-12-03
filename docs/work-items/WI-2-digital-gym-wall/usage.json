@@ -66,6 +66,116 @@
       "cached_input": null,
       "output": null,
       "at": "2026-12-02T23:12:51+00:00"
+    },
+    {
+      "run": "wi2-task5-browser-bootstrap-01",
+      "role": "backend-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:44+00:00"
+    },
+    {
+      "run": "wi2-task5-serving-root-01",
+      "role": "backend-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:44+00:00"
+    },
+    {
+      "run": "wi2-photo-fixture-audit-01",
+      "role": "qa-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:44+00:00"
+    },
+    {
+      "run": "wi2-task1-recognition-prototype-01",
+      "role": "backend-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-task4-registration-prototype-01",
+      "role": "backend-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-task2-task3-viewer-prototype-01",
+      "role": "frontend-engineer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-controlled-crop-lead-01",
+      "role": "lead-developer",
+      "model": "unknown",
+      "phase": "approved",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-wall-prototype-security-01",
+      "role": "security-reviewer",
+      "model": "unknown",
+      "phase": "implemented",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-wall-prototype-review-01",
+      "role": "code-reviewer",
+      "model": "unknown",
+      "phase": "implemented",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:23:45+00:00"
+    },
+    {
+      "run": "wi2-wall-prototype-qa-01",
+      "role": "qa-engineer",
+      "model": "unknown",
+      "phase": "reviewed",
+      "source": "unavailable",
+      "input": null,
+      "cached_input": null,
+      "output": null,
+      "at": "2026-12-03T10:26:29+00:00"
     }
   ]
 }

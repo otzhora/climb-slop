@@ -127,6 +127,60 @@
       "actor": "panorama_plan_review",
       "evidence": "bf5bf5bad414de8da7eabd9f034978424fc022224cb73748af10b0239e24fd4a",
       "verdict": "pass"
+    },
+    {
+      "action": "approve-plan",
+      "phase": "plan-reviewed",
+      "at": "2026-12-02T23:14:44+00:00",
+      "note": "Owner approved the revised two-photo panorama plan with linked panels for corners and on-device processing.",
+      "actor": "owner",
+      "evidence": "bf5bf5bad414de8da7eabd9f034978424fc022224cb73748af10b0239e24fd4a",
+      "accept_open_findings": false
+    },
+    {
+      "action": "advance",
+      "phase": "implemented",
+      "at": "2026-12-03T10:20:46+00:00",
+      "note": "Integrated and tested the owner-approved controlled-crop starter prototype. Full recognition and independent-view acceptance still require follow-up evidence.",
+      "evidence": "dc267f46bdb004e22ae57b04f1b850e494301ad200d4f875c0fa69cab2748079"
+    },
+    {
+      "action": "advance",
+      "phase": "reviewed",
+      "at": "2026-12-03T10:22:02+00:00",
+      "note": "Independent code and browser photo handling review passed the owner-approved controlled-crop starter.",
+      "evidence": "10a244d90d4b7c25ca0a1bd48488dd9d5fd6c8b28b50fbc1c4c7da90a2865c30"
+    },
+    {
+      "action": "block",
+      "phase": "reviewed",
+      "at": "2026-12-03T10:26:29+00:00",
+      "note": "The controlled-crop prototype passed scoped QA. Full acceptance requires an independent same-face capture pair, labeled recognition holdouts, real corner evidence, and a physical Android reference."
+    },
+    {
+      "action": "unblock",
+      "phase": "reviewed",
+      "at": "2026-12-03T10:27:45+00:00",
+      "note": "Temporarily reopened for a whitespace-only evidence formatting correction before the local commit."
+    },
+    {
+      "action": "rework",
+      "phase": "implemented",
+      "at": "2026-12-03T10:27:45+00:00",
+      "note": "Rebind identical review findings after removing Markdown hard-break whitespace. Product and test digest is unchanged."
+    },
+    {
+      "action": "advance",
+      "phase": "reviewed",
+      "at": "2026-12-03T10:27:45+00:00",
+      "note": "Re-recorded the existing code and security pass for the unchanged controlled-crop prototype after evidence formatting.",
+      "evidence": "13ab9409be33096b64f3d4126dedb5cdf880645463faefcb9487bc9d804622c2"
+    },
+    {
+      "action": "block",
+      "phase": "reviewed",
+      "at": "2026-12-03T10:27:45+00:00",
+      "note": "The controlled-crop prototype passed scoped QA. Full acceptance requires an independent same-face capture pair, labeled recognition holdouts, real corner evidence, and a physical Android reference."
     }
   ]
 }

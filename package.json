@@ -1,0 +1,12 @@
+{
+  "name": "climb-slop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "playwright test",
+    "test:browser:install": "playwright install --only-shell chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

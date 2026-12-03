@@ -1,4 +1,4 @@
 [checks]
 # Each entry is an argument array. {python} selects the harness interpreter.
-quick = []
-full = []
+quick = [["node", "--test", "tests/wall/state.unit.mjs", "tests/routes/problems.unit.mjs"]]
+full = [["node", "node_modules/@playwright/test/cli.js", "test"]]

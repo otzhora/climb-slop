@@ -1,6 +1,6 @@
 # ADR-2 — Process and assemble wall photos in the browser
 
-Status — Proposed
+Status — Accepted
 
 ## Context and decision
 
