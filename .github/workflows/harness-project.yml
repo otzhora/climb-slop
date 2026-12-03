@@ -30,4 +30,11 @@ jobs:
           else
             python tools/harness.py check
           fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Install Chromium and system dependencies
+        run: npm run test:browser:install -- --with-deps
       - run: python tools/harness.py test --full
